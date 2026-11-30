@@ -17,6 +17,7 @@ dist
 .env.test.local
 .env.production.local
 serviceAccountKey.json
+*.xlsx
 
 # Misc
 .DS_Store

@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Shuffle, Calendar, Bell, Users } from 'lucide-react';
+import { Shuffle, Calendar, Bell, Users, ShieldCheck } from 'lucide-react';
 import API_URL from '../config';
 import ChristmasHeader from '../components/ChristmasHeader';
+import ElectoralImportSection from '../components/ElectoralImportSection';
 
 export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
-    // const [loading, setLoading] = useState(true); // Unused for now as we don't show loading state
-    const [stats, setStats] = useState({ total: 0, approved: 0 });
+    const [stats, setStats] = useState({ total: 0, approved: 0, verified: 0 });
 
     const fetchStudents = async () => {
         try {
@@ -20,7 +20,8 @@ export default function AdminDashboard() {
                 setStudents(data.students);
                 setStats({
                     total: data.students.length,
-                    approved: data.students.filter(s => s.approved).length
+                    approved: data.students.filter(s => s.approved).length,
+                    verified: data.students.filter(s => s.verified || s.isVerified).length,
                 });
             } else {
                 console.error("Failed to fetch students:", data);
@@ -28,8 +29,6 @@ export default function AdminDashboard() {
         } catch (error) {
             console.error("Dashboard Load Error:", error);
             alert("Failed to load dashboard data. Please check connection.");
-        } finally {
-            // setLoading(false);
         }
     };
 
@@ -38,7 +37,7 @@ export default function AdminDashboard() {
     }, []);
 
     const deleteStudent = async (id) => {
-        if (!window.confirm('Are you sure you want to remove this student? This cannot be undone.')) return;
+        if (!window.confirm('Are you sure you want to remove this student? This will also release their electoral claim.')) return;
 
         const token = localStorage.getItem('token');
         const res = await fetch(`${API_URL}/admin/student/${id}`, {
@@ -63,19 +62,23 @@ export default function AdminDashboard() {
         });
         const data = await res.json();
         alert(data.message);
+        fetchStudents();
     };
 
     return (
         <div className="min-h-screen bg-gray-50">
             <ChristmasHeader user={{ name: 'Admin', role: 'admin' }} />
 
-            <main className="max-w-6xl mx-auto p-6 space-y-8">
+            <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-8">
+                {/* Electoral Roll Management Section */}
+                <ElectoralImportSection />
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {/* Stats Card */}
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                        <h3 className="text-gray-500 font-medium mb-2">Total Students</h3>
+                        <h3 className="text-gray-500 font-medium mb-2">Total Registered Students</h3>
                         <div className="text-4xl font-bold text-gray-800">{stats.total}</div>
-                        <div className="text-sm text-green-600 mt-2">{stats.approved} Approved</div>
+                        <div className="text-sm text-green-600 mt-2">{stats.verified} Electoral Verified</div>
                     </div>
 
                     {/* Pairing Actions */}
@@ -96,7 +99,6 @@ export default function AdminDashboard() {
                             const form = e.target;
                             const title = form.title.value;
                             const message = form.message.value;
-                            // Call API
                             const send = async () => {
                                 const token = localStorage.getItem('token');
                                 await fetch(`${API_URL}/admin/send-notification`, {
@@ -118,7 +120,7 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Event Timeline Settings */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 col-span-3">
+                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 md:col-span-2 lg:col-span-3">
                         <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><Calendar className="text-red-500" /> Event Timeline Settings</h2>
                         <form onSubmit={async (e) => {
                             e.preventDefault();
@@ -167,13 +169,14 @@ export default function AdminDashboard() {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="bg-gray-50 text-gray-600 uppercase">
+                            <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
                                 <tr>
                                     <th className="p-4">Name</th>
-                                    <th className="p-4">Email</th>
+                                    <th className="p-4">Gmail</th>
+                                    <th className="p-4">Roll / Identifier</th>
                                     <th className="p-4">Dept / Sem</th>
                                     <th className="p-4">Mobile</th>
-                                    <th className="p-4">Password</th>
+                                    <th className="p-4">Status</th>
                                     <th className="p-4">Action</th>
                                 </tr>
                             </thead>
@@ -182,10 +185,22 @@ export default function AdminDashboard() {
                                     <tr key={student._id} className="hover:bg-gray-50">
                                         <td className="p-4 font-medium">{student.name || 'No Name'}</td>
                                         <td className="p-4 text-gray-500">{student.email}</td>
+                                        <td className="p-4 text-gray-600 font-mono text-xs">
+                                            {student.rollNumber ? `#${student.rollNumber}` : '-'}
+                                            {student.identifierEntered ? ` • ${student.identifierEntered}` : ''}
+                                        </td>
                                         <td className="p-4 text-gray-600">{student.department || '-'} / {student.semester || '-'}</td>
                                         <td className="p-4 text-gray-600">{student.mobile || '-'}</td>
-                                        <td className="p-4 text-gray-600 cursor-pointer select-all" title="Click to select">
-                                            {student.password_plain || <span className="text-gray-300 italic">Hidden</span>}
+                                        <td className="p-4">
+                                            {student.verified || student.isVerified ? (
+                                                <span className="inline-flex items-center gap-1 text-xs font-semibold bg-green-100 text-green-800 px-2.5 py-0.5 rounded-full">
+                                                    <ShieldCheck className="w-3.5 h-3.5" /> Verified
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+                                                    Unverified
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="p-4">
                                             <button
@@ -204,7 +219,6 @@ export default function AdminDashboard() {
                         )}
                     </div>
                 </div>
-
 
                 {/* Pairs List */}
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -236,8 +250,7 @@ export default function AdminDashboard() {
                         )}
                     </div>
                 </div>
-
-            </main >
-        </div >
+            </main>
+        </div>
     );
 }

@@ -1,113 +1,599 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+    UserPlus,
+    ShieldCheck,
+    AlertTriangle,
+    AlertCircle,
+    CheckCircle2,
+    LogOut,
+    Lock,
+    Loader2,
+    ArrowRight,
+} from 'lucide-react';
 import API_URL from '../config';
-import { UserPlus, ArrowRight, Send } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useAuth } from '../context/useAuth';
+
+const DEFAULT_DEPARTMENTS = ['CE', 'CSA', 'CSB', 'EC', 'EEE', 'EL', 'MCA'];
+const DEFAULT_SEMESTERS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
 
 export default function RegisterPage() {
-    // const navigate = useNavigate();
+    const navigate = useNavigate();
+    const identifierInputRef = useRef(null);
+    const {
+        firebaseUser,
+        authLoading,
+        sessionData,
+        getIdToken,
+        signOutAll,
+        syncBackendSession,
+    } = useAuth();
+
+    const [departments, setDepartments] = useState(DEFAULT_DEPARTMENTS);
+    const [semesters, setSemesters] = useState(DEFAULT_SEMESTERS);
+    const [hasActiveList, setHasActiveList] = useState(true);
+
     const [formData, setFormData] = useState({
-        email: '',
-        password: ''
+        name: '',
+        department: '',
+        semester: '',
+        rollNumber: '',
+        identifierEntered: '',
+        gender: '',
+        mobile: '',
     });
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+
+    const [verificationState, setVerificationState] = useState({
+        status: 'idle', // 'idle' | 'verifying' | 'VERIFIED' | 'IDENTIFIER_MISMATCH' | 'VERIFICATION_FAILED' | 'AMBIGUOUS_MATCH' | 'ALREADY_REGISTERED' | 'NO_ACTIVE_LIST' | 'ERROR'
+        title: '',
+        message: '',
+        suggestion: '',
+        identifierType: '',
+    });
+
+    const [submitting, setSubmitting] = useState(false);
+
+    // Load draft form values for this UID across accidental refreshes
+    useEffect(() => {
+        if (!firebaseUser?.uid) return;
+        const savedDraft = sessionStorage.getItem(`santa_reg_draft_${firebaseUser.uid}`);
+        if (savedDraft) {
+            try {
+                const parsed = JSON.parse(savedDraft);
+                setFormData((prev) => ({ ...prev, ...parsed }));
+            } catch {
+                // ignore bad draft
+            }
+        }
+    }, [firebaseUser?.uid]);
+
+    // Persist draft on change
+    useEffect(() => {
+        if (!firebaseUser?.uid) return;
+        sessionStorage.setItem(`santa_reg_draft_${firebaseUser.uid}`, JSON.stringify(formData));
+    }, [formData, firebaseUser?.uid]);
+
+    // Redirect unauthenticated users to Google Sign-In, or registered users to dashboard
+    useEffect(() => {
+        if (authLoading) return;
+        if (!firebaseUser) {
+            navigate('/login', { replace: true });
+            return;
+        }
+        if (sessionData?.registered) {
+            navigate('/student/dashboard', { replace: true });
+        }
+    }, [authLoading, firebaseUser, sessionData, navigate]);
+
+    // Load department/semester options from active electoral roll
+    useEffect(() => {
+        fetch(`${API_URL}/auth/registration-options`)
+            .then((r) => r.json())
+            .then((data) => {
+                if (Array.isArray(data.departments) && data.departments.length > 0) {
+                    setDepartments(data.departments);
+                }
+                if (Array.isArray(data.semesters) && data.semesters.length > 0) {
+                    setSemesters(data.semesters);
+                }
+                if (typeof data.hasActiveList === 'boolean') {
+                    setHasActiveList(data.hasActiveList);
+                }
+            })
+            .catch(() => {
+                // Keep defaults on transient error
+            });
+    }, []);
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setError('');
-
-        try {
-            const res = await fetch(`${API_URL}/auth/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        // Editing any identity field invalidates prior verified status so user must re-verify
+        if (verificationState.status === 'VERIFIED') {
+            setVerificationState({
+                status: 'idle',
+                title: '',
+                message: '',
+                suggestion: '',
+                identifierType: '',
             });
-            const data = await res.json();
-
-            if (res.ok) {
-                setError('link sent');
-            } else {
-                setError(data.message || 'Registration failed');
-            }
-        } catch (err) {
-            setError('Failed to connect to server');
-        } finally {
-            setLoading(false);
         }
     };
 
+    const validateClientForm = () => {
+        const requiredFields = [
+            ['name', 'Full Name'],
+            ['department', 'Department'],
+            ['semester', 'Semester'],
+            ['rollNumber', 'Roll Number'],
+            ['identifierEntered', 'Admission Number / Register Number'],
+            ['gender', 'Gender'],
+            ['mobile', 'Mobile Number'],
+        ];
+        for (const [key, label] of requiredFields) {
+            if (!String(formData[key] || '').trim()) {
+                return `${label} is required.`;
+            }
+        }
+        const digits = formData.mobile.replace(/[\s\-()]/g, '');
+        if (!/^\+?\d{10,15}$/.test(digits)) {
+            return 'Please enter a valid 10-digit mobile number.';
+        }
+        return null;
+    };
+
+    const handleVerifyIdentity = async (e) => {
+        e.preventDefault();
+        if (verificationState.status === 'verifying' || submitting) return;
+
+        const clientError = validateClientForm();
+        if (clientError) {
+            setVerificationState({
+                status: 'ERROR',
+                title: 'Please check your form',
+                message: clientError,
+                suggestion: '',
+                identifierType: '',
+            });
+            return;
+        }
+
+        setVerificationState({
+            status: 'verifying',
+            title: '',
+            message: '',
+            suggestion: '',
+            identifierType: '',
+        });
+
+        try {
+            const idToken = await getIdToken();
+            if (!idToken) {
+                navigate('/login', { replace: true });
+                return;
+            }
+
+            const res = await fetch(`${API_URL}/auth/verify-identity`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${idToken}`,
+                },
+                body: JSON.stringify(formData),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.verified) {
+                setVerificationState({
+                    status: 'VERIFIED',
+                    title: 'Identity Verified!',
+                    message: data.message || 'Your details match the official college electoral list.',
+                    suggestion: '',
+                    identifierType: data.identifierType || '',
+                });
+            } else {
+                setVerificationState({
+                    status: data.status || data.code || 'VERIFICATION_FAILED',
+                    title: data.title || 'Verification Failed',
+                    message: data.message || 'Unable to verify your details.',
+                    suggestion: data.suggestion || '',
+                    identifierType: '',
+                });
+            }
+        } catch {
+            setVerificationState({
+                status: 'ERROR',
+                title: 'Connection Error',
+                message: 'Failed to connect to the verification server. Please try again.',
+                suggestion: '',
+                identifierType: '',
+            });
+        }
+    };
+
+    const handleCompleteRegistration = async () => {
+        if (submitting || verificationState.status !== 'VERIFIED') return;
+        setSubmitting(true);
+
+        try {
+            const idToken = await getIdToken();
+            if (!idToken) {
+                navigate('/login', { replace: true });
+                return;
+            }
+
+            const res = await fetch(`${API_URL}/auth/complete-registration`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${idToken}`,
+                },
+                body: JSON.stringify(formData),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                if (firebaseUser?.uid) {
+                    sessionStorage.removeItem(`santa_reg_draft_${firebaseUser.uid}`);
+                }
+                await syncBackendSession(firebaseUser);
+                navigate('/student/dashboard', { replace: true });
+            } else {
+                setVerificationState({
+                    status: data.status || data.code || 'ERROR',
+                    title: data.title || 'Registration Failed',
+                    message: data.message || 'Could not complete registration.',
+                    suggestion: data.suggestion || '',
+                    identifierType: '',
+                });
+            }
+        } catch {
+            setVerificationState({
+                status: 'ERROR',
+                title: 'Connection Error',
+                message: 'Failed to submit registration. Please try again.',
+                suggestion: '',
+                identifierType: '',
+            });
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleEditIdentifier = () => {
+        if (identifierInputRef.current) {
+            identifierInputRef.current.focus();
+            identifierInputRef.current.select();
+        }
+    };
+
+    const handleSignOut = async () => {
+        if (firebaseUser?.uid) {
+            sessionStorage.removeItem(`santa_reg_draft_${firebaseUser.uid}`);
+        }
+        await signOutAll();
+        navigate('/login', { replace: true });
+    };
+
+    if (authLoading || !firebaseUser) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-christmas-white p-4">
+                <div className="flex items-center gap-3 text-gray-600 font-medium">
+                    <Loader2 className="w-6 h-6 animate-spin text-christmas-red" />
+                    <span>Checking Google authentication...</span>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <div className="min-h-screen bg-[url('https://www.transparenttextures.com/patterns/snow.png')] bg-christmas-red/10 flex items-center justify-center p-4">
-            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl max-w-md w-full border-t-8 border-christmas-green">
-                <div className="flex justify-center mb-4">
-                    <div className="bg-christmas-red p-3 rounded-full shadow-lg">
-                        <UserPlus className="w-8 h-8 text-white" />
+        <div className="min-h-screen bg-[url('https://www.transparenttextures.com/patterns/snow.png')] bg-christmas-red/10 py-8 px-4">
+            <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl border-t-8 border-christmas-green overflow-hidden">
+                {/* Top Authenticated Bar */}
+                <div className="bg-gray-50 px-6 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                        <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500" />
+                        <span className="font-medium">Signed in as</span>
+                        <span className="font-semibold text-gray-900">{firebaseUser.email}</span>
                     </div>
+                    <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition"
+                    >
+                        <LogOut className="w-3.5 h-3.5" /> Sign Out / Switch Account
+                    </button>
                 </div>
 
-                <h1 className="text-3xl font-christmas font-bold text-center text-christmas-red mb-2">
-                    Join Secret Santa
-                </h1>
-                <p className="text-center text-gray-500 mb-6">
-                    Step 1: Create your account
-                </p>
-
-                {error === 'link sent' ? (
-                    <div className="text-center space-y-4 animate-fade-in">
-                        <div className="bg-green-100 p-4 rounded-full inline-block">
-                            <Send className="w-8 h-8 text-green-600" />
+                <div className="p-6 sm:p-8">
+                    <div className="flex items-center gap-4 mb-6">
+                        <div className="bg-christmas-red p-3.5 rounded-full shadow-md shrink-0">
+                            <UserPlus className="w-7 h-7 text-white" />
                         </div>
-                        <h2 className="text-xl font-bold text-green-800">Verification Link Sent!</h2>
-                        <p className="text-gray-600">
-                            We&apos;ve sent a confirmation link to <span className="font-bold text-gray-800">{formData.email}</span>.
-                        </p>
-                        <div className="text-sm bg-yellow-50 p-3 rounded border border-yellow-200 text-yellow-800">
-                            Please check your inbox (and spam folder) to verify your email and complete your profile.
+                        <div>
+                            <h1 className="text-2xl sm:text-3xl font-christmas font-bold text-christmas-red">
+                                Secret Santa Student Registration
+                            </h1>
+                            <p className="text-sm text-gray-600">
+                                Enter your official details to verify your identity against the college electoral list.
+                            </p>
                         </div>
                     </div>
-                ) : (
-                    <form onSubmit={handleSubmit} className="space-y-4">
+
+                    {/* Progress Steps */}
+                    <div className="grid grid-cols-3 gap-2 mb-6 text-xs font-semibold text-center">
+                        <div className="bg-green-100 text-green-800 py-2 px-2 rounded-lg border border-green-200">
+                            1. Google Signed In ✓
+                        </div>
+                        <div className={`py-2 px-2 rounded-lg border ${verificationState.status === 'VERIFIED' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
+                            2. Identity Verification {verificationState.status === 'VERIFIED' ? '✓' : ''}
+                        </div>
+                        <div className="bg-gray-100 text-gray-600 py-2 px-2 rounded-lg border border-gray-200">
+                            3. Confirm &amp; Join
+                        </div>
+                    </div>
+
+                    {!hasActiveList && (
+                        <div className="mb-6 bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-xl text-sm flex gap-3 items-start">
+                            <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                            <div>
+                                <p className="font-bold">Electoral List Not Active Yet</p>
+                                <p>The administrator has not uploaded the electoral list yet. Verification will succeed once the list is activated.</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <form onSubmit={handleVerifyIdentity} className="space-y-4">
+                        {/* Read-only Authenticated Gmail */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">College Email</label>
+                            <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">
+                                Verified Google Account (Read-only)
+                            </label>
+                            <div className="relative">
+                                <input
+                                    id="reg-email"
+                                    type="email"
+                                    value={firebaseUser.email || ''}
+                                    readOnly
+                                    className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg bg-gray-100 text-gray-700 font-medium cursor-not-allowed focus:outline-none"
+                                />
+                                <Lock className="w-4 h-4 text-gray-400 absolute right-3 top-3" />
+                            </div>
+                        </div>
+
+                        {/* Full Name */}
+                        <div>
+                            <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 mb-1">
+                                Full Name (as in Electoral Roll) <span className="text-red-500">*</span>
+                            </label>
                             <input
-                                name="email"
-                                type="email"
-                                placeholder="you@cek.ac.in"
+                                id="reg-name"
+                                name="name"
+                                type="text"
                                 required
-                                className="auth-input"
+                                placeholder="e.g., Jeswin Joy"
+                                value={formData.name}
                                 onChange={handleChange}
-                                value={formData.email}
+                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green focus:border-christmas-green outline-none"
                             />
                         </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Create Password</label>
-                            <input
-                                name="password"
-                                type="password"
-                                placeholder="••••••••"
-                                required
-                                className="auth-input"
-                                onChange={handleChange}
-                                value={formData.password}
-                            />
+
+                        {/* Department & Semester */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="reg-dept" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Department <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    id="reg-dept"
+                                    name="department"
+                                    required
+                                    value={formData.department}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-christmas-green outline-none"
+                                >
+                                    <option value="" disabled>Select Department</option>
+                                    {departments.map((dept) => (
+                                        <option key={dept} value={dept}>{dept}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label htmlFor="reg-sem" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Semester <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    id="reg-sem"
+                                    name="semester"
+                                    required
+                                    value={formData.semester}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-christmas-green outline-none"
+                                >
+                                    <option value="" disabled>Select Semester</option>
+                                    {semesters.map((sem) => (
+                                        <option key={sem} value={sem}>{sem}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
 
-                        {error && <div className="text-red-600 text-sm text-center bg-red-50 p-2 rounded">{error}</div>}
+                        {/* Roll Number & Identifier */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="reg-roll" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Roll Number <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="reg-roll"
+                                    name="rollNumber"
+                                    type="text"
+                                    required
+                                    placeholder="e.g., 24"
+                                    value={formData.rollNumber}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green outline-none"
+                                />
+                            </div>
 
-                        <button type="submit" disabled={loading} className="w-full bg-christmas-green hover:bg-green-800 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2">
-                            {loading ? 'Sending...' : <>Next: Verify Email <ArrowRight className="w-5 h-5" /></>}
-                        </button>
+                            <div>
+                                <label htmlFor="reg-identifier" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Admission No. / Register No. <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    ref={identifierInputRef}
+                                    id="reg-identifier"
+                                    name="identifierEntered"
+                                    type="text"
+                                    required
+                                    placeholder="e.g., KGR25CE024 or 26/104/CE/KGR"
+                                    value={formData.identifierEntered}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green outline-none font-mono text-sm"
+                                />
+                            </div>
+                        </div>
+                        <p className="text-xs text-gray-500 -mt-2">
+                            Enter either your Admission Number (<code>KGR...</code> / <code>LKGR...</code>) or your Register Number (<code>26/.../KGR</code>) exactly as on the college electoral roll.
+                        </p>
 
-                        <div className="text-center text-sm text-gray-600 mt-4">
-                            Already have an account? <Link to="/login" className="text-christmas-red font-bold hover:underline">Log In</Link>
+                        {/* Gender & Mobile */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="reg-gender" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Gender <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    id="reg-gender"
+                                    name="gender"
+                                    required
+                                    value={formData.gender}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-christmas-green outline-none"
+                                >
+                                    <option value="" disabled>Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label htmlFor="reg-mobile" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Mobile Number <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="reg-mobile"
+                                    name="mobile"
+                                    type="tel"
+                                    required
+                                    placeholder="10-digit mobile number"
+                                    value={formData.mobile}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green outline-none"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Status / Mismatch / Verification Feedback Banners */}
+                        {verificationState.status === 'IDENTIFIER_MISMATCH' && (
+                            <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2">
+                                <div className="flex items-start gap-2.5 text-amber-900">
+                                    <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <h3 className="font-bold text-sm">{verificationState.title}</h3>
+                                        <p className="text-sm text-amber-800 mt-1">{verificationState.message}</p>
+                                        {verificationState.suggestion && (
+                                            <p className="text-sm font-medium text-amber-950 bg-amber-100/80 p-2.5 rounded-lg mt-2">
+                                                💡 {verificationState.suggestion}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex flex-wrap gap-2 pt-1 pl-7">
+                                    <button
+                                        type="button"
+                                        onClick={handleEditIdentifier}
+                                        className="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-lg transition"
+                                    >
+                                        Edit Identifier
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="text-xs font-bold bg-white border border-amber-400 text-amber-900 hover:bg-amber-100 px-3.5 py-1.5 rounded-lg transition"
+                                    >
+                                        Retry Verification
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {['VERIFICATION_FAILED', 'AMBIGUOUS_MATCH', 'ALREADY_REGISTERED', 'NO_ACTIVE_LIST', 'ERROR'].includes(verificationState.status) && (
+                            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3 text-red-900">
+                                <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                                <div className="text-sm">
+                                    <p className="font-bold">{verificationState.title}</p>
+                                    <p className="text-red-800 mt-0.5">{verificationState.message}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {verificationState.status === 'VERIFIED' && (
+                            <div className="bg-green-50 border-2 border-green-400 rounded-xl p-4 flex items-start gap-3 text-green-900">
+                                <CheckCircle2 className="w-6 h-6 text-green-600 shrink-0 mt-0.5" />
+                                <div className="text-sm">
+                                    <p className="font-bold text-base">{verificationState.title}</p>
+                                    <p className="text-green-800 mt-0.5">
+                                        {verificationState.message} Click <strong>Confirm &amp; Join Secret Santa</strong> below to finalize your registration.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="pt-2 space-y-3">
+                            {verificationState.status !== 'VERIFIED' ? (
+                                <button
+                                    type="submit"
+                                    disabled={verificationState.status === 'verifying' || submitting}
+                                    className="w-full bg-christmas-green hover:bg-green-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                                >
+                                    {verificationState.status === 'verifying' ? (
+                                        <>
+                                            <Loader2 className="w-5 h-5 animate-spin" /> Verifying against Electoral List...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ShieldCheck className="w-5 h-5" /> Verify Identity
+                                        </>
+                                    )}
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={handleCompleteRegistration}
+                                    disabled={submitting}
+                                    className="w-full bg-christmas-red hover:bg-red-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                                >
+                                    {submitting ? (
+                                        <>
+                                            <Loader2 className="w-5 h-5 animate-spin" /> Finalizing Registration...
+                                        </>
+                                    ) : (
+                                        <>
+                                            Confirm &amp; Join Secret Santa <ArrowRight className="w-5 h-5" />
+                                        </>
+                                    )}
+                                </button>
+                            )}
                         </div>
                     </form>
-                )}
+                </div>
             </div>
         </div>
     );

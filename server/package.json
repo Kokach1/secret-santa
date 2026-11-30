@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +20,8 @@
     "express": "^5.2.1",
     "firebase-admin": "^13.6.0",
     "jsonwebtoken": "^9.0.3",
-    "nodemailer": "^7.0.11"
+    "multer": "^2.5.0",
+    "nodemailer": "^7.0.11",
+    "xlsx": "^0.18.5"
   }
 }

@@ -3,102 +3,273 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { db } = require('../config/firebase');
+const firebaseAuth = require('../middleware/firebaseAuth');
+const { createRateLimiter } = require('../middleware/rateLimit');
+const { cleanString, validateMobile } = require('../utils/electoral');
+const {
+    getElectoralConfig,
+    verifyStudentIdentity,
+    completeRegistrationTransaction,
+} = require('../services/electoralService');
 
-// POST /auth/register
-router.post('/register', async (req, res) => {
+const verifyRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 25,
+    keyPrefix: 'verify',
+});
+
+// GET /auth/registration-options
+// Returns non-sensitive dropdown options (departments & semesters) from active electoral roll
+router.get('/registration-options', async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const config = await getElectoralConfig();
+        const defaultDepartments = ['CE', 'CSA', 'CSB', 'EC', 'EEE', 'EL', 'MCA'];
+        const defaultSemesters = ['S1', 'S3', 'S5', 'S7'];
 
-        if (!email || !password) {
-            return res.status(400).json({ message: 'Email and Password are required' });
-        }
-
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {
-            return res.status(400).json({ message: 'User already exists' });
-        }
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        // Create User (Pending Verification)
-        const newUser = await User.create({
-            email,
-            password: hashedPassword,
-            password_plain: password,
-            role: 'student',
-            approved: true, // "Approved" by admin logic, but waits for email verify
-            isVerified: false,
-            detailsCompleted: false
+        res.json({
+            hasActiveList: Boolean(config.activeVersion),
+            activeVersion: config.activeVersion || 0,
+            departments: config.availableDepartments?.length ? config.availableDepartments : defaultDepartments,
+            semesters: config.availableSemesters?.length ? config.availableSemesters : defaultSemesters,
         });
-
-        // Generate Verification Token
-        const token = require('crypto').randomBytes(32).toString('hex');
-        const tokenHashed = await bcrypt.hash(token, 10);
-        const MagicToken = require('../models/MagicToken');
-
-        await MagicToken.create({
-            email,
-            tokenHashed,
-            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
-        });
-
-        const link = `${process.env.FRONTEND_URL}/verify-email?token=${token}&email=${encodeURIComponent(email)}`;
-
-        if (process.env.EMAIL_USER) {
-            try {
-                // Configure Nodemailer for Gmail (Explicit SMTP to fix Render Timeouts)
-                const nodemailer = require('nodemailer');
-                const transporter = nodemailer.createTransport({
-                    host: 'smtp.gmail.com',
-                    port: 465,
-                    secure: true, // Use SSL
-                    auth: {
-                        user: process.env.EMAIL_USER,
-                        pass: process.env.EMAIL_PASS
-                    }
-                });
-
-                const mailOptions = {
-                    from: `"Secret Santa Team 🎅" <${process.env.EMAIL_USER}>`,
-                    to: email,
-                    subject: 'Verify your Secret Santa Account 🎄 (Link Inside)',
-                    html: `
-                        <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
-                            <h2 style="color: #d42426; text-align: center;">Welcome to Secret Santa! 🎅</h2>
-                            <p>Hi there,</p>
-                            <p>Please click the button below to verify your email and complete your registration.</p>
-                            <div style="text-align: center; margin: 30px 0;">
-                                <a href="${link}" style="background-color: #166534; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">Verify Email</a>
-                            </div>
-                            <p style="font-size: 12px; color: #666; text-align: center;">Or copy this link: <br/>${link}</p>
-                        </div>
-                    `
-                };
-
-                await transporter.sendMail(mailOptions);
-                console.log(`Verification Email sent to ${email} via Gmail`);
-            } catch (emailError) {
-                console.error("Gmail Send Failed:", emailError);
-                console.log("FALLBACK LINK (Use this if email fails):", link);
-            }
-            console.log(`[BACKUP LOG] Link: ${link}`);
-        } else {
-            console.log(`[DEV] Verification Link: ${process.env.FRONTEND_URL}/verify-email?token=${token}&email=${encodeURIComponent(email)}`);
-        }
-
-        res.json({ message: 'Verification link sent to your email!' });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Server error' });
+        console.error('[AUTH] Failed to fetch registration options:', error.message);
+        res.status(500).json({ message: 'Failed to load registration options' });
     }
 });
 
-// POST /auth/login - Update to check verification
+// POST /auth/google-session
+// Verifies Firebase Google ID token and checks whether student has already registered
+router.post('/google-session', firebaseAuth, async (req, res) => {
+    try {
+        const { uid, email, name } = req.firebaseUser;
+
+        const regSnap = await db.collection('registrations').doc(uid).get();
+        if (regSnap.exists) {
+            const registration = { _id: regSnap.id, ...regSnap.data() };
+            let user = await User.findById(uid);
+
+            // Ensure User document exists for Secret Santa pairing/dashboard
+            if (!user) {
+                user = {
+                    _id: uid,
+                    uid,
+                    email,
+                    name: registration.name,
+                    department: registration.department,
+                    semester: registration.semester,
+                    mobile: registration.mobile,
+                    role: 'student',
+                    approved: true,
+                    isVerified: true,
+                    detailsCompleted: true,
+                };
+            }
+
+            const token = jwt.sign(
+                { userId: user._id, uid, role: user.role || 'student' },
+                process.env.JWT_SECRET,
+                { expiresIn: '7d' }
+            );
+
+            return res.json({
+                registered: true,
+                token,
+                user: {
+                    id: user._id,
+                    uid,
+                    email: user.email,
+                    name: user.name,
+                    role: user.role || 'student',
+                    department: user.department,
+                    semester: user.semester,
+                    isVerified: true,
+                    detailsCompleted: true,
+                },
+                registration: {
+                    verified: Boolean(registration.verified),
+                    electoralListVersion: registration.electoralListVersion,
+                },
+            });
+        }
+
+        return res.json({
+            registered: false,
+            authUser: {
+                uid,
+                email,
+                displayName: name || '',
+            },
+        });
+    } catch (error) {
+        console.error('[AUTH] Google session check failed:', error.message);
+        res.status(500).json({ message: 'Failed to verify Google session' });
+    }
+});
+
+// POST /auth/verify-identity
+// Step 3-6: Verify student identity against active electoral list in Firebase
+router.post('/verify-identity', firebaseAuth, verifyRateLimiter, async (req, res) => {
+    try {
+        const { uid } = req.firebaseUser;
+        const { name, department, semester, rollNumber, identifierEntered, gender, mobile } = req.body || {};
+
+        if (
+            !cleanString(name) ||
+            !cleanString(department) ||
+            !cleanString(semester) ||
+            !cleanString(rollNumber) ||
+            !cleanString(identifierEntered) ||
+            !cleanString(gender) ||
+            !cleanString(mobile)
+        ) {
+            return res.status(400).json({
+                verified: false,
+                code: 'VALIDATION_ERROR',
+                title: 'Incomplete Details',
+                message: 'Please fill in all required registration fields before verifying.',
+            });
+        }
+
+        if (!validateMobile(mobile)) {
+            return res.status(400).json({
+                verified: false,
+                code: 'INVALID_MOBILE',
+                title: 'Invalid Mobile Number',
+                message: 'Please enter a valid 10-digit mobile number.',
+            });
+        }
+
+        const result = await verifyStudentIdentity({
+            uid,
+            name,
+            department,
+            semester,
+            rollNumber,
+            identifierEntered,
+        });
+
+        if (result.status === 'VERIFIED') {
+            // Issue short-lived server-signed verification proof (UI hint only; final commit re-verifies in transaction)
+            const verificationProof = jwt.sign(
+                {
+                    type: 'electoral_verified',
+                    uid,
+                    electoralRecordId: result.matchedRecordId,
+                    activeVersion: result.activeVersion,
+                },
+                process.env.JWT_SECRET,
+                { expiresIn: '15m' }
+            );
+
+            return res.json({
+                verified: true,
+                status: 'VERIFIED',
+                code: 'VERIFIED',
+                identifierType: result.identifierType,
+                verificationProof,
+                message: 'Identity verified against the official electoral roll.',
+            });
+        }
+
+        const statusCode =
+            result.status === 'ALREADY_REGISTERED' || result.status === 'ALREADY_CLAIMED'
+                ? 409
+                : result.status === 'NO_ACTIVE_LIST'
+                    ? 503
+                    : 422;
+
+        return res.status(statusCode).json({
+            verified: false,
+            status: result.status,
+            code: result.code,
+            title: result.title,
+            message: result.message,
+            suggestion: result.suggestion || null,
+        });
+    } catch (error) {
+        console.error('[AUTH] Verification error:', error.message);
+        res.status(500).json({
+            verified: false,
+            code: 'SERVER_ERROR',
+            message: 'Unable to complete verification right now. Please try again.',
+        });
+    }
+});
+
+// POST /auth/complete-registration
+// Step 7-9: Atomically verify identity, claim electoral record, and persist student registration
+router.post('/complete-registration', firebaseAuth, verifyRateLimiter, async (req, res) => {
+    try {
+        const { uid, email } = req.firebaseUser;
+        const result = await completeRegistrationTransaction({
+            uid,
+            email,
+            formData: req.body || {},
+        });
+
+        if (!result.ok) {
+            return res.status(result.httpStatus || 400).json({
+                verified: false,
+                code: result.code,
+                status: result.status,
+                title: result.title,
+                message: result.message,
+                suggestion: result.suggestion || null,
+            });
+        }
+
+        const token = jwt.sign(
+            { userId: uid, uid, role: 'student' },
+            process.env.JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+
+        return res.status(201).json({
+            ok: true,
+            token,
+            user: {
+                id: result.user._id,
+                uid,
+                email: result.user.email,
+                name: result.user.name,
+                role: result.user.role,
+                department: result.user.department,
+                semester: result.user.semester,
+                rollNumber: result.user.rollNumber,
+                isVerified: true,
+                detailsCompleted: true,
+            },
+            registration: {
+                uid: result.registration.uid,
+                verified: true,
+                electoralListVersion: result.registration.electoralListVersion,
+            },
+            message: 'Registration completed and verified!',
+        });
+    } catch (error) {
+        console.error('[AUTH] Complete registration failed:', error.message);
+        res.status(500).json({ message: 'Failed to save registration. Please try again.' });
+    }
+});
+
+// POST /auth/login (Admin login only; students use Firebase Google Sign-In)
 router.post('/login', async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Credentials are required' });
+        }
+
         const user = await User.findOne({ email });
         if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+
+        if (user.role !== 'admin') {
+            return res.status(403).json({
+                message: 'Students must sign in using Google Authentication.',
+            });
+        }
 
         const isValid = await bcrypt.compare(password, user.password);
         if (!isValid) return res.status(401).json({ message: 'Invalid credentials' });
@@ -110,159 +281,29 @@ router.post('/login', async (req, res) => {
         );
 
         res.json({
-            token, user: {
-                id: user._id, email: user.email, role: user.role,
-                isVerified: user.isVerified, detailsCompleted: user.detailsCompleted
-            }
-        });
-    } catch (error) {
-        console.error("LOGIN CRASH:", error);
-        res.status(500).json({ message: 'Server error: ' + error.message });
-    }
-});
-
-// POST /auth/request-magic-link
-router.post('/request-magic-link', async (req, res) => {
-    try {
-        const { email } = req.body;
-        const user = await User.findOne({ email });
-        if (!user) return res.status(404).json({ message: 'User not found' });
-
-        // Generate Token
-        const token = require('crypto').randomBytes(32).toString('hex');
-        const tokenHashed = await bcrypt.hash(token, 10);
-
-        // Save Token (using temporary MagicToken model or User field - going with User field for simplicity if not exists, but we have MagicToken model)
-        // Let's use MagicToken model (need to import it)
-        const MagicToken = require('../models/MagicToken');
-        await MagicToken.create({
-            email,
-            tokenHashed,
-            expiresAt: new Date(Date.now() + 15 * 60 * 1000) // 15 mins
-        });
-
-        // Send Email (Dev Only for Magic Link as we focused on Password Auth primarily, or use Nodemailer if needed, but per request removing Resend)
-        // Since we are moving away from Magic Links as primary auth, we just log it for now or if you have Nodemailer set up you could use that.
-        // For SAFETY and "managing it", I will default to console log for now as Magic Link is secondary/legacy in this Refactor. 
-        console.log(`[DEV] Magic Link: ${process.env.FRONTEND_URL}/verify?token=${token}&email=${encodeURIComponent(email)}`);
-
-        // If you want to use Gmail for this too, copy the logic from /register, but for now Resend is gone.
-
-        res.json({ message: 'Magic link sent!' });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Server error' });
-    }
-});
-
-// GET /auth/verify
-router.get('/verify', async (req, res) => {
-    try {
-        const { email, token } = req.query;
-        const MagicToken = require('../models/MagicToken');
-
-        const record = await MagicToken.findOne({ email }).sort({ createdAt: -1 });
-        if (!record) return res.status(400).json({ message: 'Invalid or expired link' });
-
-        const isValid = await bcrypt.compare(token, record.tokenHashed);
-        if (!isValid) return res.status(400).json({ message: 'Invalid token' });
-
-        const user = await User.findOne({ email });
-        if (!user) return res.status(404).json({ message: 'User not found' });
-
-        const jwtToken = jwt.sign(
-            { userId: user._id, role: user.role },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
-        res.json({
-            token: jwtToken,
+            token,
             user: {
                 id: user._id,
                 email: user.email,
-                role: user.role,
                 name: user.name,
-                semester: user.semester,
-                department: user.department
-            }
-        });
-
-        // Cleanup used tokens
-        await MagicToken.deleteMany({ email });
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Server error' });
-    }
-});
-
-// GET /auth/verify-email
-router.get('/verify-email', async (req, res) => {
-    try {
-        const { email, token } = req.query;
-        const MagicToken = require('../models/MagicToken');
-
-        const record = await MagicToken.findOne({ email }).sort({ createdAt: -1 });
-        if (!record) return res.status(400).json({ message: 'Link expired or invalid' });
-
-        const isValid = await bcrypt.compare(token, record.tokenHashed);
-        if (!isValid) return res.status(400).json({ message: 'Invalid token' });
-
-        const user = await User.findOne({ email });
-        if (!user) return res.status(404).json({ message: 'User not found' });
-
-        // Mark Verified
-        user.isVerified = true;
-        await user.save();
-
-        const jwtToken = jwt.sign(
-            { userId: user._id, role: user.role },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
-        // Cleanup
-        await MagicToken.deleteMany({ email });
-
-        res.json({
-            token: jwtToken,
-            user: {
-                id: user._id,
-                email: user.email,
                 role: user.role,
-                isVerified: true,
-                detailsCompleted: user.detailsCompleted
-            }
+                isVerified: user.isVerified,
+                detailsCompleted: user.detailsCompleted,
+            },
         });
-
     } catch (error) {
-        console.error(error);
+        console.error('LOGIN CRASH:', error);
         res.status(500).json({ message: 'Server error' });
     }
 });
 
-// POST /auth/complete-profile
-router.post('/complete-profile', require('../middleware/auth')(['student', 'admin']), async (req, res) => {
-    try {
-        const { name, department, semester, mobile } = req.body;
+// Legacy endpoints disabled to prevent bypassing electoral verification
+router.post('/register', (req, res) => {
+    res.status(410).json({ message: 'Password registration is disabled. Please sign in with Google.' });
+});
 
-        if (!name || !department || !semester || !mobile) {
-            return res.status(400).json({ message: 'All fields are required' });
-        }
-
-        const user = await User.findByIdAndUpdate(req.user.userId, {
-            name,
-            department,
-            semester,
-            mobile,
-            detailsCompleted: true
-        }, { new: true });
-
-        res.json({ user, message: 'Profile completed!' });
-    } catch (error) {
-        res.status(500).json({ message: 'Server error' });
-    }
+router.post('/complete-profile', (req, res) => {
+    res.status(410).json({ message: 'Legacy profile completion is disabled. Please complete electoral verification.' });
 });
 
 module.exports = router;

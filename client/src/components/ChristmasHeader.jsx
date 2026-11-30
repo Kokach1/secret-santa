@@ -1,13 +1,14 @@
 import { Gift, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { useAuth } from '../context/useAuth';
 
 export default function ChristmasHeader({ user }) {
     const navigate = useNavigate();
+    const { signOutAll } = useAuth();
 
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+    const handleLogout = async () => {
+        await signOutAll();
         navigate('/login');
     };
 

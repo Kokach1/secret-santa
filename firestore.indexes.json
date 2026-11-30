@@ -1,0 +1,29 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "electoral_records",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "importVersion", "order": "ASCENDING" },
+        { "fieldPath": "normalizedIdentifier", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "electoral_records",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "importVersion", "order": "ASCENDING" },
+        { "fieldPath": "fallbackKey", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "notifications",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "visible_to", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
