@@ -76,6 +76,9 @@ function App() {
             {/* Default Redirect */}
             <Route path="/" element={<Navigate to="/login" replace />} />
           </Routes>
+          <footer className="text-center text-xs text-gray-400 py-3">
+            Secret Santa CEK • v2.1.0
+          </footer>
         </div>
       </Router>
     </AuthProvider>
