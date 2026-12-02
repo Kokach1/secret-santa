@@ -8,6 +8,7 @@ import {
     Loader2,
     Database,
     History,
+    Trash2,
 } from 'lucide-react';
 import API_URL from '../config';
 
@@ -25,6 +26,7 @@ export default function ElectoralImportSection() {
     const [selectedFile, setSelectedFile] = useState(null);
     const [uploading, setUploading] = useState(false);
     const [activating, setActivating] = useState(false);
+    const [removing, setRemoving] = useState(false);
     const [preview, setPreview] = useState(null);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
@@ -149,6 +151,34 @@ export default function ElectoralImportSection() {
         }
     };
 
+    const handleRemoveActiveRoll = async () => {
+        if (!active?.activeVersion || removing) return;
+        if (!window.confirm(`Remove the active Electoral Roll (v${active.activeVersion})? Students will not be able to verify until a new roll is uploaded.`)) {
+            return;
+        }
+        setRemoving(true);
+        setError('');
+        setSuccessMsg('');
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/electoral/active`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` },
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setSuccessMsg(data.message || 'Active electoral roll removed.');
+                await fetchStatus();
+            } else {
+                setError(data.message || 'Failed to remove electoral roll.');
+            }
+        } catch {
+            setError('Connection error while removing electoral roll.');
+        } finally {
+            setRemoving(false);
+        }
+    };
+
     const active = statusData.activeList;
 
     return (
@@ -164,11 +194,24 @@ export default function ElectoralImportSection() {
                 </div>
 
                 {!loadingStatus && (
-                    <div className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${active?.activeVersion ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
-                        <Database className="w-3.5 h-3.5" />
-                        {active?.activeVersion
-                            ? `Active List: v${active.activeVersion} (${active.activeTotalRecords} records)`
-                            : 'No Active Electoral List'}
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${active?.activeVersion ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                            <Database className="w-3.5 h-3.5" />
+                            {active?.activeVersion
+                                ? `Active List: v${active.activeVersion} (${active.activeTotalRecords} records)`
+                                : 'No Active Electoral List'}
+                        </div>
+                        {active?.activeVersion > 0 && (
+                            <button
+                                type="button"
+                                onClick={handleRemoveActiveRoll}
+                                disabled={removing}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition disabled:opacity-50"
+                            >
+                                {removing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                                Remove Roll
+                            </button>
+                        )}
                     </div>
                 )}
             </div>

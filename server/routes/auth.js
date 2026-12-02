@@ -19,6 +19,29 @@ const verifyRateLimiter = createRateLimiter({
     keyPrefix: 'verify',
 });
 
+const DEFAULT_TERMS_TEXT = `Secret Santa CEK — Terms & Conditions
+
+1. Eligibility: Only bona fide students listed in the official college electoral roll may participate.
+2. Accurate Details: You must provide accurate personal and contact details so your Secret Santa can reach or deliver your gift.
+3. One Account Per Student: Duplicate registrations or claiming another student's identity is strictly prohibited.
+4. Gift Commitment: Once paired, you agree to prepare and deliver a thoughtful gift within the announced event timeline.
+5. Respect & Conduct: Maintain a friendly, respectful campus spirit throughout the Secret Santa event.`;
+
+// GET /auth/terms
+router.get('/terms', async (req, res) => {
+    try {
+        const doc = await db.collection('settings').doc('terms_config').get();
+        if (!doc.exists) {
+            return res.json({ content: DEFAULT_TERMS_TEXT, updatedAt: null });
+        }
+        const data = doc.data();
+        res.json({ content: data.content || DEFAULT_TERMS_TEXT, updatedAt: data.updatedAt || null });
+    } catch (error) {
+        console.error('[AUTH] Failed to fetch terms:', error.message);
+        res.json({ content: DEFAULT_TERMS_TEXT, updatedAt: null });
+    }
+});
+
 // GET /auth/registration-options
 // Returns non-sensitive dropdown options (departments & semesters) from active electoral roll
 router.get('/registration-options', async (req, res) => {

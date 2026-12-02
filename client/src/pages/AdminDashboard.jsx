@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Shuffle, Calendar, Bell, Users, ShieldCheck } from 'lucide-react';
+import { Shuffle, Calendar, Bell, Users, ShieldCheck, FileText, X } from 'lucide-react';
 import API_URL from '../config';
 import ChristmasHeader from '../components/ChristmasHeader';
 import ElectoralImportSection from '../components/ElectoralImportSection';
+import SiteFooter from '../components/SiteFooter';
 
 export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
     const [stats, setStats] = useState({ total: 0, approved: 0, verified: 0 });
+    const [termsOpen, setTermsOpen] = useState(false);
+    const [termsContent, setTermsContent] = useState('');
+    const [savingTerms, setSavingTerms] = useState(false);
 
     const fetchStudents = async () => {
         try {
@@ -65,11 +69,60 @@ export default function AdminDashboard() {
         fetchStudents();
     };
 
+    const openTermsModal = async () => {
+        setTermsOpen(true);
+        try {
+            const res = await fetch(`${API_URL}/auth/terms`);
+            const data = await res.json();
+            if (res.ok) setTermsContent(data.content || '');
+        } catch {
+            alert('Failed to load Terms & Conditions');
+        }
+    };
+
+    const saveTerms = async (e) => {
+        e.preventDefault();
+        setSavingTerms(true);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/update-terms`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ content: termsContent }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'Terms & Conditions updated!');
+                setTermsOpen(false);
+            } else {
+                alert(data.message || 'Failed to update Terms & Conditions');
+            }
+        } catch {
+            alert('Connection error');
+        } finally {
+            setSavingTerms(false);
+        }
+    };
+
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen flex flex-col justify-between bg-gray-50 overflow-x-hidden">
             <ChristmasHeader user={{ name: 'Admin', role: 'admin' }} />
 
-            <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-8">
+            <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-6 sm:space-y-8">
+                {/* Quick Admin Toolbar */}
+                <div className="flex justify-end">
+                    <button
+                        type="button"
+                        onClick={openTermsModal}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg shadow-sm transition"
+                    >
+                        <FileText className="w-3.5 h-3.5 text-christmas-red" /> T&amp;C
+                    </button>
+                </div>
+
                 {/* Electoral Roll Management Section */}
                 <ElectoralImportSection />
 
@@ -251,6 +304,54 @@ export default function AdminDashboard() {
                     </div>
                 </div>
             </main>
+
+            <SiteFooter />
+
+            {/* Terms & Conditions Editor Modal */}
+            {termsOpen && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <FileText className="w-5 h-5 text-christmas-red" /> Edit Terms &amp; Conditions
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setTermsOpen(false)}
+                                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={saveTerms} className="space-y-4">
+                            <textarea
+                                rows={10}
+                                required
+                                value={termsContent}
+                                onChange={(e) => setTermsContent(e.target.value)}
+                                className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-christmas-green outline-none"
+                                placeholder="Enter Terms and Conditions..."
+                            />
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setTermsOpen(false)}
+                                    className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingTerms}
+                                    className="px-4 py-2 rounded-lg bg-christmas-green hover:bg-green-800 text-white text-sm font-bold disabled:opacity-60"
+                                >
+                                    {savingTerms ? 'Saving...' : 'Save T&C'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

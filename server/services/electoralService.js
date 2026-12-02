@@ -369,10 +369,10 @@ async function verifyStudentIdentity({ uid, name, department, semester, rollNumb
 
         if ((matched.claimed && matched.claimedByUid !== uid) || (claimDoc.exists && claimDoc.data().uid !== uid)) {
             return {
-                status: 'ALREADY_CLAIMED',
+                status: 'ALREADY_REGISTERED',
                 code: 'ALREADY_REGISTERED',
                 title: 'Already registered',
-                message: 'This account or student record has already been registered.',
+                message: 'This user is already registered.',
             };
         }
 
@@ -409,14 +409,27 @@ async function verifyStudentIdentity({ uid, name, department, semester, rollNumb
 
     if (fallbackMatches.length === 1) {
         const matched = fallbackMatches[0];
+        const claimDoc = await db.collection(ELECTORAL_CLAIMS_COL)
+            .doc(encodeClaimDocId(matched.normalizedIdentifier))
+            .get();
+
+        if ((matched.claimed && matched.claimedByUid !== uid) || (claimDoc.exists && claimDoc.data().uid !== uid)) {
+            return {
+                status: 'ALREADY_REGISTERED',
+                code: 'ALREADY_REGISTERED',
+                title: 'Already registered',
+                message: 'This user is already registered.',
+            };
+        }
+
         const storedType = classifyIdentifierType(matched.identifier);
         const enteredType = classifyIdentifierType(identifierEntered);
 
-        let suggestion = 'You may have entered your Admission Number instead of your Register Number, or vice versa. Please check and try again.';
-        if (storedType === 'register_number' && enteredType !== 'register_number') {
-            suggestion = 'You may have entered your Admission Number, while your electoral record uses a Register Number (e.g., slash-separated format). Please try entering your Register Number.';
-        } else if (storedType === 'admission_number' && enteredType === 'register_number') {
-            suggestion = 'You may have entered your Register Number, while your electoral record uses an Admission Number (e.g., KGR/LKGR prefix). Please try entering your Admission Number.';
+        let suggestion = 'You may have entered your Register Number instead of your Admission Number, or vice versa. Please check and try again.';
+        if (storedType === 'admission_number' && enteredType !== 'admission_number') {
+            suggestion = "You may have entered your Register Number (KGR/LKGR), while your electoral record uses an Admission Number (containing '/'). Please try entering your Admission Number.";
+        } else if (storedType === 'register_number' && enteredType === 'admission_number') {
+            suggestion = "You may have entered your Admission Number (containing '/'), while your electoral record uses a Register Number (KGR/LKGR prefix). Please try entering your Register Number.";
         }
 
         return {
@@ -598,13 +611,14 @@ async function completeRegistrationTransaction({ uid, email, formData }) {
             registration: { _id: savedRegSnap.id, ...savedRegSnap.data() },
         };
     } catch (error) {
-        if (error.code === 'ALREADY_REGISTERED' || error.code === 'ALREADY_CLAIMED') {
+            if (error.code === 'ALREADY_REGISTERED' || error.code === 'ALREADY_CLAIMED') {
             return {
                 ok: false,
                 httpStatus: 409,
                 code: 'ALREADY_REGISTERED',
+                status: 'ALREADY_REGISTERED',
                 title: 'Already registered',
-                message: 'This account or student record has already been registered.',
+                message: 'This user is already registered.',
             };
         }
         if (error.code === 'RECORD_UNAVAILABLE') {
@@ -619,12 +633,54 @@ async function completeRegistrationTransaction({ uid, email, formData }) {
     }
 }
 
+/**
+ * Remove the active electoral roll and reset electoral configuration.
+ */
+async function removeActiveElectoralList() {
+    const recordsSnap = await db.collection(ELECTORAL_RECORDS_COL).get();
+    if (!recordsSnap.empty) {
+        await deleteDocsInBatches(recordsSnap.docs);
+    }
+
+    const stagingSnap = await db.collection(ELECTORAL_STAGING_COL).get();
+    if (!stagingSnap.empty) {
+        await deleteDocsInBatches(stagingSnap.docs);
+    }
+
+    const activeImports = await db.collection(ELECTORAL_IMPORTS_COL)
+        .where('isActive', '==', true)
+        .get();
+    if (!activeImports.empty) {
+        const batch = db.batch();
+        activeImports.forEach((doc) => {
+            batch.update(doc.ref, { status: 'removed', isActive: false });
+        });
+        await batch.commit();
+    }
+
+    await db.collection(SETTINGS_COL).doc(ELECTORAL_CONFIG_DOC).set({
+        activeVersion: 0,
+        activeImportId: null,
+        activeFileName: null,
+        activeTotalRecords: 0,
+        activeUploadedAt: null,
+        activeActivatedAt: null,
+        availableDepartments: [],
+        availableSemesters: [],
+        updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    console.log('[ELECTORAL] Active electoral roll removed by admin.');
+    return { message: 'Active electoral roll removed successfully.' };
+}
+
 module.exports = {
     encodeClaimDocId,
     getElectoralConfig,
     stageElectoralImport,
     activateElectoralImport,
     cancelElectoralImport,
+    removeActiveElectoralList,
     getElectoralStatus,
     verifyStudentIdentity,
     completeRegistrationTransaction,

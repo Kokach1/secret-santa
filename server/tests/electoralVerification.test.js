@@ -31,23 +31,23 @@ test('EXCEL-01 & EXCEL-02: Real CEK electoral Excel parses all 1127 records with
     assert.equal(parsed.summary.missingFieldRows, 0);
     assert.equal(parsed.summary.invalidRows, 0);
 
-    // Verify first KGR record
+    // Verify first KGR record (Register Number)
     const first = parsed.records[0];
     assert.equal(first.identifier, 'KGR23CE001');
-    assert.equal(first.identifierType, 'admission_number');
+    assert.equal(first.identifierType, 'register_number');
     assert.equal(first.department, 'CE');
     assert.equal(first.semester, 'S7');
     assert.equal(first.rollNumber, '1');
 
-    // Verify LKGR record exists and is classified as admission_number
+    // Verify LKGR record exists and is classified as register_number
     const lkgr = parsed.records.find((r) => r.identifier.startsWith('LKGR'));
-    assert.ok(lkgr, 'Should contain LKGR admission number');
-    assert.equal(lkgr.identifierType, 'admission_number');
+    assert.ok(lkgr, 'Should contain LKGR register number');
+    assert.equal(lkgr.identifierType, 'register_number');
 
-    // Verify slash-formatted register number exists and slashes are preserved
+    // Verify slash-formatted admission number exists and slashes are preserved
     const slashRec = parsed.records.find((r) => r.identifier.includes('/'));
-    assert.ok(slashRec, 'Should contain slash-formatted register number');
-    assert.equal(slashRec.identifierType, 'register_number');
+    assert.ok(slashRec, 'Should contain slash-formatted admission number');
+    assert.equal(slashRec.identifierType, 'admission_number');
     assert.equal(slashRec.normalizedIdentifier.includes('/'), true);
 });
 
@@ -81,7 +81,7 @@ test('EXCEL-02 & EXCEL-03: Handles 8-col positional layout, leading zeros, blank
     assert.equal(parsed.records[0].age, '21');
     assert.equal(parsed.records[1].normalizedSemester, 'S7');
     assert.equal(parsed.records[2].identifier, '26/104/CE/KGR');
-    assert.equal(parsed.records[2].identifierType, 'register_number');
+    assert.equal(parsed.records[2].identifierType, 'admission_number');
 });
 
 // ==================== 2. NORMALIZATION TESTS ====================
@@ -103,9 +103,9 @@ test('MATCH-02, MATCH-03, MATCH-04: Conservative name normalization & joined nam
 test('Identifier, department, semester, roll number, and mobile normalization', () => {
     assert.equal(normalizeIdentifier(' kgr25ce024 ').normalized, 'KGR25CE024');
     assert.equal(normalizeIdentifier('26 / 104 / ce / kgr').normalized, '26/104/CE/KGR');
-    assert.equal(classifyIdentifierType('KGR25CE024'), 'admission_number');
-    assert.equal(classifyIdentifierType('LKGR25CE024'), 'admission_number');
-    assert.equal(classifyIdentifierType('26/104/CE/KGR'), 'register_number');
+    assert.equal(classifyIdentifierType('KGR25CE024'), 'register_number');
+    assert.equal(classifyIdentifierType('LKGR25CE024'), 'register_number');
+    assert.equal(classifyIdentifierType('26/104/CE/KGR'), 'admission_number');
 
     assert.equal(normalizeSemester('s7').normalized, 'S7');
     assert.equal(normalizeSemester('7').normalized, 'S7');
@@ -357,7 +357,7 @@ test('End-to-end verification, fallback detection, and atomic duplicate preventi
     });
     assert.equal(m3.status, 'VERIFIED');
 
-    // FALLBACK-01: Wrong identifier type for Meera (Admission style instead of Register style)
+    // FALLBACK-01: Wrong identifier type for Meera (Register style KGR instead of Admission style '/')
     const fb1 = await electoralService.verifyStudentIdentity({
         uid: 'uid_meera',
         name: 'Meera Nair',
@@ -367,7 +367,7 @@ test('End-to-end verification, fallback detection, and atomic duplicate preventi
         identifierEntered: 'KGR25CE026',
     });
     assert.equal(fb1.status, 'IDENTIFIER_MISMATCH');
-    assert.ok(fb1.suggestion.includes('Register Number'));
+    assert.ok(fb1.suggestion.includes('Admission Number'));
 
     // FALLBACK-02..05: Wrong semester, department, roll, name must NOT trigger fallback mismatch
     const fbWrongSem = await electoralService.verifyStudentIdentity({
@@ -462,4 +462,21 @@ test('End-to-end verification, fallback detection, and atomic duplicate preventi
     });
     assert.equal(dupUid.ok, false);
     assert.equal(dupUid.httpStatus, 409);
+
+    // Different email / UID trying to verify the same already-registered student must return ALREADY_REGISTERED
+    const dupOtherEmail = await electoralService.verifyStudentIdentity({
+        uid: 'uid_different_email',
+        name: 'Jeswin Joy',
+        department: 'CE',
+        semester: 'S7',
+        rollNumber: '24',
+        identifierEntered: 'KGR25CE024',
+    });
+    assert.equal(dupOtherEmail.status, 'ALREADY_REGISTERED');
+    assert.equal(dupOtherEmail.message, 'This user is already registered.');
+
+    // Admin removing active electoral roll resets activeVersion to 0
+    await electoralService.removeActiveElectoralList();
+    const afterRemoveConfig = await electoralService.getElectoralConfig();
+    assert.equal(afterRemoveConfig.activeVersion, 0);
 });

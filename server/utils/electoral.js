@@ -62,14 +62,14 @@ function normalizeIdentifier(value) {
 
 /**
  * Classify identifier format for informational hints and metadata.
- * - Register Numbers contain slashes (e.g., 26/104/CE/KGR).
- * - Admission Numbers typically start with KGR or LKGR (e.g., KGR25CE024, LKGR25CE024).
+ * - Admission Numbers contain slashes (e.g., 26/104/CE/KGR).
+ * - Register Numbers start with KGR or LKGR (e.g., KGR25CE024, LKGR25CE024).
  */
 function classifyIdentifierType(value) {
     const { normalized } = normalizeIdentifier(value);
     if (!normalized) return 'unknown';
-    if (normalized.includes('/')) return 'register_number';
-    if (/^L?KGR[A-Z0-9]+$/i.test(normalized)) return 'admission_number';
+    if (normalized.includes('/')) return 'admission_number';
+    if (/^L?KGR[A-Z0-9]+$/i.test(normalized)) return 'register_number';
     return 'unknown';
 }
 

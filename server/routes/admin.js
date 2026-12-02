@@ -10,6 +10,7 @@ const {
     stageElectoralImport,
     activateElectoralImport,
     cancelElectoralImport,
+    removeActiveElectoralList,
     getElectoralStatus,
     encodeClaimDocId,
     getElectoralConfig,
@@ -146,6 +147,36 @@ router.get('/electoral/search', auth(['admin']), async (req, res) => {
     } catch (error) {
         console.error('[ADMIN] Electoral search error:', error);
         res.status(500).json({ message: 'Failed to search electoral records' });
+    }
+});
+
+// DELETE /admin/electoral/active
+router.delete('/electoral/active', auth(['admin']), async (req, res) => {
+    try {
+        const result = await removeActiveElectoralList();
+        res.json(result);
+    } catch (error) {
+        console.error('[ADMIN] Remove active electoral list error:', error);
+        res.status(500).json({ message: 'Failed to remove electoral list' });
+    }
+});
+
+// POST /admin/update-terms
+router.post('/update-terms', auth(['admin']), async (req, res) => {
+    try {
+        const { content } = req.body || {};
+        if (typeof content !== 'string' || !content.trim()) {
+            return res.status(400).json({ message: 'Terms and Conditions content cannot be empty.' });
+        }
+        await db.collection('settings').doc('terms_config').set({
+            content: content.trim(),
+            updatedAt: new Date(),
+            updatedBy: req.user.userId || 'admin',
+        });
+        res.json({ message: 'Terms and Conditions updated successfully.' });
+    } catch (error) {
+        console.error('[ADMIN] Update terms error:', error);
+        res.status(500).json({ message: 'Failed to update Terms and Conditions' });
     }
 });
 

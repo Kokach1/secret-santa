@@ -5,6 +5,7 @@ import RegisterPage from './pages/RegisterPage';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminLoginPage from './pages/AdminLoginPage';
+import TermsPage from './pages/TermsPage';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 
@@ -47,10 +48,11 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-christmas-white font-sans text-gray-900 relative">
+        <div className="min-h-screen bg-christmas-white font-sans text-gray-900 relative overflow-x-hidden">
           <Routes>
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
 
             {/* Google-Authenticated Registration Route */}
@@ -76,9 +78,6 @@ function App() {
             {/* Default Redirect */}
             <Route path="/" element={<Navigate to="/login" replace />} />
           </Routes>
-          <footer className="text-center text-xs text-gray-400 py-3">
-            Secret Santa CEK • v2.2.0
-          </footer>
         </div>
       </Router>
     </AuthProvider>

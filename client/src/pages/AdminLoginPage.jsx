@@ -2,6 +2,7 @@ import { useState } from 'react';
 import API_URL from '../config';
 import { Lock, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SiteFooter from '../components/SiteFooter';
 
 export default function AdminLoginPage() {
     const navigate = useNavigate();
@@ -37,8 +38,9 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4">
-            <div className="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full border-t-4 border-christmas-gold">
+        <div className="min-h-screen flex flex-col justify-between bg-gray-900">
+            <div className="flex-1 flex items-center justify-center px-4">
+                <div className="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-sm w-full border-t-4 border-christmas-gold">
                 <div className="flex justify-center mb-6">
                     <div className="p-3 bg-gray-100 rounded-full">
                         <Lock className="w-8 h-8 text-gray-700" />
@@ -83,6 +85,8 @@ export default function AdminLoginPage() {
                     <a href="/login" className="text-gray-400 hover:text-gray-600">Back to Student Login</a>
                 </div>
             </div>
+            </div>
+            <SiteFooter dark />
         </div>
     );
 }
