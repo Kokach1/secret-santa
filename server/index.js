@@ -11,8 +11,14 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(cors({
     origin: (origin, callback) => {
-        const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174', 'https://secret-santa-cek.onrender.com'];
-        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+        const allowedOrigins = [
+            'http://localhost:5173',
+            'http://localhost:5174',
+            'https://secret-santa-cek.onrender.com',
+            'https://secret-santav2.web.app',
+            'https://secret-santav2.firebaseapp.com',
+        ];
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app') || origin.endsWith('.web.app')) {
             callback(null, true);
         } else {
             callback(new Error('Not allowed by CORS'));
