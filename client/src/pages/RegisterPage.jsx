@@ -24,7 +24,7 @@ export default function RegisterPage() {
         firebaseUser,
         authLoading,
         sessionData,
-        getIdToken,
+        getAuthHeaders,
         signOutAll,
         syncBackendSession,
     } = useAuth();
@@ -167,8 +167,8 @@ export default function RegisterPage() {
         });
 
         try {
-            const idToken = await getIdToken();
-            if (!idToken) {
+            const authHeaders = await getAuthHeaders();
+            if (!authHeaders || Object.keys(authHeaders).length === 0) {
                 navigate('/login', { replace: true });
                 return;
             }
@@ -177,7 +177,7 @@ export default function RegisterPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${idToken}`,
+                    ...authHeaders,
                 },
                 body: JSON.stringify(formData),
             });
@@ -217,8 +217,8 @@ export default function RegisterPage() {
         setSubmitting(true);
 
         try {
-            const idToken = await getIdToken();
-            if (!idToken) {
+            const authHeaders = await getAuthHeaders();
+            if (!authHeaders || Object.keys(authHeaders).length === 0) {
                 navigate('/login', { replace: true });
                 return;
             }
@@ -227,7 +227,7 @@ export default function RegisterPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${idToken}`,
+                    ...authHeaders,
                 },
                 body: JSON.stringify(formData),
             });
@@ -327,7 +327,7 @@ export default function RegisterPage() {
                     {/* Progress Steps */}
                     <div className="grid grid-cols-3 gap-2 mb-6 text-xs font-semibold text-center">
                         <div className="bg-green-100 text-green-800 py-2 px-2 rounded-lg border border-green-200">
-                            1. Google Signed In ✓
+                            1. Email Entered ✓
                         </div>
                         <div className={`py-2 px-2 rounded-lg border ${verificationState.status === 'VERIFIED' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
                             2. Identity Verification {verificationState.status === 'VERIFIED' ? '✓' : ''}
@@ -351,7 +351,7 @@ export default function RegisterPage() {
                         {/* Read-only Authenticated Gmail */}
                         <div>
                             <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">
-                                Verified Google Account (Read-only)
+                                Email Address (Read-only)
                             </label>
                             <div className="relative">
                                 <input
