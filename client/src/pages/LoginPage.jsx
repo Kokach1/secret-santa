@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Gift, AlertCircle, Mail, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import SiteFooter from '../components/SiteFooter';
@@ -114,14 +114,6 @@ export default function LoginPage() {
                         >
                             {submitting || authLoading ? 'Continuing...' : <>Create Account <ArrowRight className="w-4 h-4" /></>}
                         </button>
-
-                        <p className="text-center text-xs text-gray-500 pt-1">
-                            By clicking Create Account, you agree to our{' '}
-                            <Link to="/terms" className="text-christmas-red font-semibold underline hover:text-red-800">
-                                Terms and Conditions
-                            </Link>
-                            .
-                        </p>
                     </form>
                 </div>
             </div>

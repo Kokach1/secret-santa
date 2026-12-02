@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import API_URL from '../config';
-import { Gift, Clock, CheckCircle, Bell } from 'lucide-react';
+import { Gift, Clock, CheckCircle } from 'lucide-react';
 import ChristmasHeader from '../components/ChristmasHeader';
 import SnowAnimation from '../components/SnowAnimation';
 import TicTacToe from '../components/TicTacToe';
@@ -10,18 +10,7 @@ export default function StudentDashboard() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [reveal, setReveal] = useState(false);
-    const [notifications, setNotifications] = useState([]);
     const [timeLeft, setTimeLeft] = useState('');
-
-    const fetchNotifications = async () => {
-        const token = localStorage.getItem('token');
-        const res = await fetch(`${API_URL}/student/notifications`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-            setNotifications(await res.json());
-        }
-    };
 
     const fetchMe = async (isBackground = false) => {
         try {
@@ -54,10 +43,8 @@ export default function StudentDashboard() {
 
     useEffect(() => {
         fetchMe();
-        fetchNotifications();
         const interval = setInterval(() => {
             fetchMe(true);
-            fetchNotifications();
         }, 10000);
         return () => clearInterval(interval);
     }, []);
@@ -102,20 +89,6 @@ export default function StudentDashboard() {
                         <h2 className="text-lg sm:text-xl font-christmas opacity-90 mb-1">Time until Exchange Event</h2>
                         <div className="text-3xl sm:text-5xl font-bold tracking-wider">{timeLeft}</div>
                         <p className="text-xs sm:text-sm mt-2 opacity-80">{formatDate(user.settings.event_date)}</p>
-                    </div>
-                )}
-
-                {/* Notifications */}
-                {notifications.length > 0 && (
-                    <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r shadow-sm space-y-3">
-                        <h3 className="font-bold text-blue-800 flex items-center gap-2"><Bell className="w-4 h-4" /> Announcements</h3>
-                        {notifications.map(n => (
-                            <div key={n._id} className="bg-white p-3 rounded border border-blue-100 shadow-sm">
-                                <p className="font-bold text-gray-800">{n.title}</p>
-                                <p className="text-gray-600 text-sm break-words">{n.message}</p>
-                                <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
-                            </div>
-                        ))}
                     </div>
                 )}
 

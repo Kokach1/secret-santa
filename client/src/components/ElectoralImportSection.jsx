@@ -7,7 +7,6 @@ import {
     AlertTriangle,
     Loader2,
     Database,
-    History,
     Trash2,
 } from 'lucide-react';
 import API_URL from '../config';
@@ -404,48 +403,6 @@ export default function ElectoralImportSection() {
                     </div>
                 )}
 
-                {/* Import History */}
-                {statusData.history?.length > 0 && (
-                    <div>
-                        <h3 className="text-xs font-bold text-gray-500 uppercase mb-2 flex items-center gap-1.5">
-                            <History className="w-3.5 h-3.5" /> Import History
-                        </h3>
-                        <div className="overflow-x-auto border border-gray-200 rounded-lg">
-                            <table className="w-full text-left text-xs">
-                                <thead className="bg-gray-50 text-gray-600">
-                                    <tr>
-                                        <th className="p-2.5">File Name</th>
-                                        <th className="p-2.5">Version</th>
-                                        <th className="p-2.5">Total</th>
-                                        <th className="p-2.5">Imported</th>
-                                        <th className="p-2.5">Dup / Missing / Invalid</th>
-                                        <th className="p-2.5">Uploaded</th>
-                                        <th className="p-2.5">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-100">
-                                    {statusData.history.map((item) => (
-                                        <tr key={item.id}>
-                                            <td className="p-2.5 font-medium">{item.fileName}</td>
-                                            <td className="p-2.5">{item.activeVersion ? `v${item.activeVersion}` : '-'}</td>
-                                            <td className="p-2.5">{item.totalRows}</td>
-                                            <td className="p-2.5 font-semibold text-green-700">{item.importedRows}</td>
-                                            <td className="p-2.5 text-gray-500">
-                                                {item.duplicateRows || 0} / {item.missingFieldRows || 0} / {item.invalidRows || 0}
-                                            </td>
-                                            <td className="p-2.5 text-gray-500">{formatTimestamp(item.uploadedAt)}</td>
-                                            <td className="p-2.5">
-                                                <span className={`px-2 py-0.5 rounded-full font-semibold ${item.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
-                                                    {item.status}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                )}
             </div>
         </section>
     );

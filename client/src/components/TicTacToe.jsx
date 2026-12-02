@@ -24,9 +24,25 @@ function checkWinner(board) {
     return null;
 }
 
-function chooseComputerMove(board) {
+function chooseElfsMove(board, friendlyMode) {
     const empty = board.map((v, i) => (v ? null : i)).filter((v) => v !== null);
     if (empty.length === 0) return -1;
+
+    // On every 5th game without a user win, Elfs play casually so the user can win
+    if (friendlyMode) {
+        const nonWinningMoves = empty.filter((idx) => {
+            const copy = [...board];
+            copy[idx] = 'O';
+            return checkWinner(copy)?.winner !== 'O';
+        });
+        const nonBlockingMoves = nonWinningMoves.filter((idx) => {
+            const copy = [...board];
+            copy[idx] = 'X';
+            return checkWinner(copy)?.winner !== 'X';
+        });
+        const pool = nonBlockingMoves.length > 0 ? nonBlockingMoves : nonWinningMoves.length > 0 ? nonWinningMoves : empty;
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
 
     // 1. Win if possible
     for (const idx of empty) {
@@ -57,15 +73,17 @@ function chooseComputerMove(board) {
 export default function TicTacToe() {
     const [board, setBoard] = useState(Array(9).fill(null));
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
-    const [scores, setScores] = useState({ player: 0, computer: 0, draws: 0 });
+    const [scores, setScores] = useState({ player: 0, elfs: 0, draws: 0 });
+    const [gamesSinceUserWin, setGamesSinceUserWin] = useState(0);
 
     const result = checkWinner(board);
+    const friendlyMode = gamesSinceUserWin >= 4;
 
     useEffect(() => {
         if (isPlayerTurn || result) return undefined;
 
         const timer = setTimeout(() => {
-            const move = chooseComputerMove(board);
+            const move = chooseElfsMove(board, friendlyMode);
             if (move !== -1) {
                 setBoard((prev) => {
                     if (prev[move]) return prev;
@@ -73,9 +91,11 @@ export default function TicTacToe() {
                     next[move] = 'O';
                     const nextResult = checkWinner(next);
                     if (nextResult?.winner === 'O') {
-                        setScores((s) => ({ ...s, computer: s.computer + 1 }));
+                        setScores((s) => ({ ...s, elfs: s.elfs + 1 }));
+                        setGamesSinceUserWin((g) => g + 1);
                     } else if (nextResult?.winner === 'draw') {
                         setScores((s) => ({ ...s, draws: s.draws + 1 }));
+                        setGamesSinceUserWin((g) => g + 1);
                     }
                     return next;
                 });
@@ -84,7 +104,7 @@ export default function TicTacToe() {
         }, 350);
 
         return () => clearTimeout(timer);
-    }, [isPlayerTurn, board, result]);
+    }, [isPlayerTurn, board, result, friendlyMode]);
 
     const handleCellClick = (index) => {
         if (!isPlayerTurn || board[index] || result) return;
@@ -96,8 +116,10 @@ export default function TicTacToe() {
         const nextResult = checkWinner(next);
         if (nextResult?.winner === 'X') {
             setScores((s) => ({ ...s, player: s.player + 1 }));
+            setGamesSinceUserWin(0);
         } else if (nextResult?.winner === 'draw') {
             setScores((s) => ({ ...s, draws: s.draws + 1 }));
+            setGamesSinceUserWin((g) => g + 1);
         } else {
             setIsPlayerTurn(false);
         }
@@ -108,9 +130,9 @@ export default function TicTacToe() {
         setIsPlayerTurn(true);
     };
 
-    let statusText = isPlayerTurn ? 'Your Turn (X)' : 'Computer is thinking...';
+    let statusText = isPlayerTurn ? 'Your Turn (X)' : 'Elfs are thinking...';
     if (result?.winner === 'X') statusText = 'You Won! 🎉';
-    else if (result?.winner === 'O') statusText = 'Computer Won! 🤖';
+    else if (result?.winner === 'O') statusText = 'Elfs Won! 🧝';
     else if (result?.winner === 'draw') statusText = "It's a Draw!";
 
     return (
@@ -129,7 +151,7 @@ export default function TicTacToe() {
             </div>
 
             <p className="text-xs text-gray-500 mb-4">
-                Pairing hasn&apos;t started yet — play against the computer while you wait!
+                Pairing hasn&apos;t started yet — play against the Elfs while you wait!
             </p>
 
             {/* Scoreboard */}
@@ -143,8 +165,8 @@ export default function TicTacToe() {
                     <div className="font-bold text-gray-700 text-base">{scores.draws}</div>
                 </div>
                 <div className="bg-green-50 border border-green-100 rounded-lg py-1.5">
-                    <div className="text-gray-500">CPU (O)</div>
-                    <div className="font-bold text-christmas-green text-base">{scores.computer}</div>
+                    <div className="text-gray-500">Elfs (O)</div>
+                    <div className="font-bold text-christmas-green text-base">{scores.elfs}</div>
                 </div>
             </div>
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Shuffle, Calendar, Bell, Users, ShieldCheck, FileText, X } from 'lucide-react';
+import { Shuffle, Calendar, Users, ShieldCheck, FileText, X } from 'lucide-react';
 import API_URL from '../config';
 import ChristmasHeader from '../components/ChristmasHeader';
 import ElectoralImportSection from '../components/ElectoralImportSection';
@@ -126,7 +126,7 @@ export default function AdminDashboard() {
                 {/* Electoral Roll Management Section */}
                 <ElectoralImportSection />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Stats Card */}
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                         <h3 className="text-gray-500 font-medium mb-2">Total Registered Students</h3>
@@ -144,36 +144,8 @@ export default function AdminDashboard() {
                         </button>
                     </div>
 
-                    {/* Broadcast Action */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center">
-                        <h3 className="text-gray-500 font-medium mb-2">Announcements</h3>
-                        <form onSubmit={(e) => {
-                            e.preventDefault();
-                            const form = e.target;
-                            const title = form.title.value;
-                            const message = form.message.value;
-                            const send = async () => {
-                                const token = localStorage.getItem('token');
-                                await fetch(`${API_URL}/admin/send-notification`, {
-                                    method: 'POST',
-                                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ title, message })
-                                });
-                                alert('Notification Sent!');
-                                form.reset();
-                            };
-                            if (confirm('Send this broadcast to ALL students?')) send();
-                        }} className="space-y-2">
-                            <input name="title" placeholder="Title (e.g. Event Tomorrow)" className="w-full p-2 border rounded" required />
-                            <input name="message" placeholder="Message" className="w-full p-2 border rounded" required />
-                            <button type="submit" className="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-700 flex items-center justify-center gap-2">
-                                <Bell className="w-4 h-4" /> Send Broadcast
-                            </button>
-                        </form>
-                    </div>
-
                     {/* Event Timeline Settings */}
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 md:col-span-2 lg:col-span-3">
+                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 md:col-span-2">
                         <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><Calendar className="text-red-500" /> Event Timeline Settings</h2>
                         <form onSubmit={async (e) => {
                             e.preventDefault();

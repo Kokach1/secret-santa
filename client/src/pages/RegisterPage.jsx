@@ -566,31 +566,32 @@ export default function RegisterPage() {
                                         )}
                                     </button>
                                 ) : (
-                                    <button
-                                        type="button"
-                                        onClick={handleCompleteRegistration}
-                                        disabled={submitting}
-                                        className="w-full bg-christmas-red hover:bg-red-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                                    >
-                                        {submitting ? (
-                                            <>
-                                                <Loader2 className="w-5 h-5 animate-spin" /> Finalizing Registration...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Confirm &amp; Join Secret Santa <ArrowRight className="w-5 h-5" />
-                                            </>
-                                        )}
-                                    </button>
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={handleCompleteRegistration}
+                                            disabled={submitting}
+                                            className="w-full bg-christmas-red hover:bg-red-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                                        >
+                                            {submitting ? (
+                                                <>
+                                                    <Loader2 className="w-5 h-5 animate-spin" /> Finalizing Registration...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Confirm &amp; Join Secret Santa <ArrowRight className="w-5 h-5" />
+                                                </>
+                                            )}
+                                        </button>
+                                        <p className="text-center text-xs text-gray-500">
+                                            By clicking Confirm &amp; Join Secret Santa, you agree to our{' '}
+                                            <Link to="/terms" className="text-christmas-red font-semibold underline hover:text-red-800">
+                                                Terms and Conditions
+                                            </Link>
+                                            .
+                                        </p>
+                                    </>
                                 )}
-
-                                <p className="text-center text-xs text-gray-500">
-                                    By registering, you agree to our{' '}
-                                    <Link to="/terms" className="text-christmas-red font-semibold underline hover:text-red-800">
-                                        Terms and Conditions
-                                    </Link>
-                                    .
-                                </p>
                             </div>
                         </form>
 

@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const User = require('../models/User');
-const Notification = require('../models/Notification');
 const Settings = require('../models/Settings');
 
 // GET /student/me - Dashboard Data
@@ -81,18 +80,6 @@ router.post('/update-progress', auth(['student']), async (req, res) => {
             } catch (e) { }
         }
         res.json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Server error' });
-    }
-});
-
-// GET /student/notifications
-router.get('/notifications', auth(['student']), async (req, res) => {
-    try {
-        const notifications = await Notification.find({
-            visible_to: { $in: ['students', 'all'] }
-        }).sort({ createdAt: -1 });
-        res.json(notifications);
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
     }

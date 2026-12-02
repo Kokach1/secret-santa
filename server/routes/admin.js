@@ -4,7 +4,6 @@ const multer = require('multer');
 const auth = require('../middleware/auth');
 const User = require('../models/User');
 const Settings = require('../models/Settings');
-const Notification = require('../models/Notification');
 const { db } = require('../config/firebase');
 const {
     stageElectoralImport,
@@ -342,17 +341,6 @@ router.post('/reset-pairing', auth(['admin']), async (req, res) => {
         await User.updateMany({ role: 'student' }, { paired_to: null, progress: { gift_ready: false, gift_delivered: false, gift_received: false } });
         await Settings.findOneAndUpdate({ key: 'global_config' }, { pairing_done: false });
         res.json({ message: 'Pairing reset.' });
-    } catch (error) {
-        res.status(500).json({ message: 'Server error' });
-    }
-});
-
-// POST /admin/send-notification
-router.post('/send-notification', auth(['admin']), async (req, res) => {
-    try {
-        const { title, message } = req.body;
-        await Notification.create({ title, message, visible_to: 'students' });
-        res.json({ message: 'Notification sent' });
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
     }
