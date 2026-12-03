@@ -307,7 +307,7 @@ export default function RegisterPage() {
                             onClick={handleSignOut}
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition shrink-0"
                         >
-                            <LogOut className="w-3.5 h-3.5" /> Switch Account
+                            <LogOut className="w-3.5 h-3.5" /> Switch Email
                         </button>
                     </div>
 
@@ -319,7 +319,7 @@ export default function RegisterPage() {
                         {/* Progress Steps */}
                         <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-6 text-[11px] sm:text-xs font-semibold text-center">
                             <div className="bg-green-100 text-green-800 py-2 px-1 sm:px-2 rounded-lg border border-green-200">
-                                1. Google Signed In ✓
+                                1. Email Entered ✓
                             </div>
                             <div className={`py-2 px-1 sm:px-2 rounded-lg border ${verificationState.status === 'VERIFIED' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
                                 2. Verify {verificationState.status === 'VERIFIED' ? '✓' : ''}
@@ -343,7 +343,7 @@ export default function RegisterPage() {
                             {/* Read-only Email */}
                             <div>
                                 <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">
-                                    Verified Google Account (Read-only)
+                                    Email Address (Read-only)
                                 </label>
                                 <div className="relative">
                                     <input
