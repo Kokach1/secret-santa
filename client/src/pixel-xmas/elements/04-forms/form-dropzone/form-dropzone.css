@@ -1,0 +1,40 @@
+/* ==========================================================================
+   form-dropzone.css — File dropzone      (Pixel Xmas Elements · Forms)
+   Drag-and-drop / click file picker. Classes .is-over (dragging) and .is-done (file chosen) are set by a few lines of JS (see snippet).
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-dropzone {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-text-sm   { font-size: var(--x8-fs-sm); }
+.x8-muted     { color: var(--x8-ice); opacity: .75; }
+.x8-display    { font-family: var(--x8-font-display); }
+.x8-sr-only {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.x8-dropzone {
+  display: flex; flex-direction: column; align-items: center; gap: var(--x8-s2);
+  margin: var(--px); padding: var(--x8-s6) var(--x8-s4);
+  text-align: center; cursor: pointer;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .04) 0 8px, transparent 8px 16px),
+    var(--x8-night-950);
+  --bd: var(--x8-ice-lo);
+  box-shadow: var(--x8-edge);
+}
+.x8-dropzone:hover, .x8-dropzone.is-over { --bd: var(--x8-gold); background-color: var(--x8-night-800); }
+.x8-dropzone.is-done { --bd: var(--x8-green); }
+
+.x8-sprite { display: inline-block; vertical-align: middle; line-height: 0; image-rendering: pixelated; }
+.x8-sprite img { display: block; image-rendering: pixelated; }

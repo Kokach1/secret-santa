@@ -1,0 +1,35 @@
+{
+  "id": "nav-stepper",
+  "name": "Stepper / timeline",
+  "category": "Navigation",
+  "description": "Horizontal timeline of steps (.is-done, .is-current). Stacks to 2 columns on phones.",
+  "classes": "x8-stepper · x8-step (.is-done .is-current)",
+  "cssClasses": [
+    "x8-step",
+    "x8-step__date",
+    "x8-step__dot",
+    "x8-step__label",
+    "x8-stepper"
+  ],
+  "html": "<ol class=\"x8-stepper\">\n  <li class=\"x8-step is-done\"><span class=\"x8-step__dot\"></span><span class=\"x8-step__label\">Register</span><span class=\"x8-step__date\">Dec 1</span></li>\n  <li class=\"x8-step is-done\"><span class=\"x8-step__dot\"></span><span class=\"x8-step__label\">Pairing</span><span class=\"x8-step__date\">Dec 10</span></li>\n  <li class=\"x8-step is-current\"><span class=\"x8-step__dot\"></span><span class=\"x8-step__label\">Buy gift</span><span class=\"x8-step__date\">Dec 20</span></li>\n  <li class=\"x8-step\"><span class=\"x8-step__dot\"></span><span class=\"x8-step__label\">Exchange</span><span class=\"x8-step__date\">Dec 25</span></li>\n</ol>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/06-navigation/nav-stepper/nav-stepper.html",
+    "snippet": "elements/06-navigation/nav-stepper/nav-stepper.snippet.html",
+    "meta": "elements/06-navigation/nav-stepper/nav-stepper.json",
+    "preview": "elements/06-navigation/nav-stepper/nav-stepper.preview.png",
+    "css": "elements/06-navigation/nav-stepper/nav-stepper.css"
+  },
+  "bytes": {
+    "css": 2193,
+    "js": 0
+  },
+  "interactive": false
+}

@@ -1,19 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import {
-    ShieldCheck,
-    AlertTriangle,
-    AlertCircle,
-    CheckCircle2,
-    LogOut,
-    Lock,
-    Loader2,
-    ArrowRight,
-    MessageCircle,
-} from 'lucide-react';
 import API_URL from '../config';
 import { useAuth } from '../context/useAuth';
 import SiteFooter from '../components/SiteFooter';
+import PixelSprite from '../components/PixelSprite';
 
 const DEFAULT_DEPARTMENTS = ['CE', 'CSA', 'CSB', 'EC', 'EEE', 'EL', 'MCA'];
 const DEFAULT_SEMESTERS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
@@ -148,7 +138,7 @@ export default function RegisterPage() {
         if (clientError) {
             setVerificationState({
                 status: 'ERROR',
-                title: 'Please check your form',
+                title: 'Check Your Form',
                 message: clientError,
                 suggestion: '',
                 identifierType: '',
@@ -238,6 +228,7 @@ export default function RegisterPage() {
                 if (firebaseUser?.uid) {
                     sessionStorage.removeItem(`santa_reg_draft_${firebaseUser.uid}`);
                 }
+                window.X8?.confetti?.rain?.(1800);
                 await syncBackendSession(firebaseUser);
                 navigate('/student/dashboard', { replace: true });
             } else {
@@ -279,11 +270,9 @@ export default function RegisterPage() {
 
     if (authLoading || !firebaseUser) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-christmas-white p-4">
-                <div className="flex items-center gap-3 text-gray-600 font-medium">
-                    <Loader2 className="w-6 h-6 animate-spin text-christmas-red" />
-                    <span>Loading session...</span>
-                </div>
+            <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4">
+                <span className="x8-ld-gift"><i className="x8-ld-gift__lid" /><i className="x8-ld-gift__box" /></span>
+                <span className="x8-h4">Loading session...</span>
             </div>
         );
     }
@@ -292,324 +281,285 @@ export default function RegisterPage() {
         !['idle', 'verifying', 'VERIFIED', 'IDENTIFIER_MISMATCH'].includes(verificationState.status);
 
     return (
-        <div className="min-h-screen flex flex-col justify-between bg-[url('https://www.transparenttextures.com/patterns/snow.png')] bg-christmas-red/10">
-            <div className="flex-1 py-6 sm:py-8 px-3 sm:px-4">
-                <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl border-t-8 border-christmas-green overflow-hidden">
-                    {/* Top Authenticated Bar */}
-                    <div className="bg-gray-50 px-4 sm:px-6 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 min-w-0">
-                            <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 shrink-0" />
-                            <span className="font-medium shrink-0">Signed in as</span>
-                            <span className="font-semibold text-gray-900 truncate">{firebaseUser.email}</span>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={handleSignOut}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition shrink-0"
-                        >
-                            <LogOut className="w-3.5 h-3.5" /> Switch Email
-                        </button>
+        <div className="min-h-screen flex flex-col justify-between">
+            <main className="flex-1 w-full max-w-2xl mx-auto py-6 px-3 sm:px-4 space-y-5">
+                {/* Top Authenticated Bar */}
+                <div className="x8-card flex flex-wrap items-center justify-between gap-3 py-3 px-4">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <span className="x8-badge x8-badge--green x8-badge--dot shrink-0">Active</span>
+                        <span className="text-lg truncate" style={{ color: 'var(--x8-cream)' }}>
+                            {firebaseUser.email}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="x8-btn x8-btn--sm x8-btn--night shrink-0"
+                    >
+                        Switch Email
+                    </button>
+                </div>
+
+                {/* Progress Stepper */}
+                <div className="x8-card py-4 px-3 sm:px-5">
+                    <ol className="x8-stepper">
+                        <li className="x8-step is-done">
+                            <span className="x8-step__dot" />
+                            <span className="x8-step__label">Email</span>
+                        </li>
+                        <li className={`x8-step ${verificationState.status === 'VERIFIED' ? 'is-done' : 'is-current'}`}>
+                            <span className="x8-step__dot" />
+                            <span className="x8-step__label">Verify</span>
+                        </li>
+                        <li className={`x8-step ${verificationState.status === 'VERIFIED' ? 'is-current' : ''}`}>
+                            <span className="x8-step__dot" />
+                            <span className="x8-step__label">Join</span>
+                        </li>
+                    </ol>
+                </div>
+
+                {/* Main Registration Card */}
+                <div className="x8-card">
+                    <div className="x8-card__head x8-card__head--green">
+                        <PixelSprite name="tree" scale={2} />
+                        <span>Secret Santa Student Registration</span>
                     </div>
 
-                    <div className="p-4 sm:p-8">
-                        <h1 className="text-2xl sm:text-3xl font-christmas font-bold text-christmas-red mb-5">
-                            Secret Santa Student Registration
-                        </h1>
-
-                        {/* Progress Steps */}
-                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-6 text-[11px] sm:text-xs font-semibold text-center">
-                            <div className="bg-green-100 text-green-800 py-2 px-1 sm:px-2 rounded-lg border border-green-200">
-                                1. Email Entered ✓
-                            </div>
-                            <div className={`py-2 px-1 sm:px-2 rounded-lg border ${verificationState.status === 'VERIFIED' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
-                                2. Verify {verificationState.status === 'VERIFIED' ? '✓' : ''}
-                            </div>
-                            <div className="bg-gray-100 text-gray-600 py-2 px-1 sm:px-2 rounded-lg border border-gray-200">
-                                3. Join
+                    {!hasActiveList && (
+                        <div className="x8-alert x8-alert--warn mb-4">
+                            <div>
+                                <span className="x8-alert__title">Electoral List Not Active Yet</span>
+                                The administrator has not uploaded the electoral list yet.
                             </div>
                         </div>
+                    )}
 
-                        {!hasActiveList && (
-                            <div className="mb-6 bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-xl text-sm flex gap-3 items-start">
-                                <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                                <div>
-                                    <p className="font-bold">Electoral List Not Active Yet</p>
-                                    <p>The administrator has not uploaded the electoral list yet. Verification will succeed once the list is activated.</p>
-                                </div>
-                            </div>
-                        )}
+                    <form onSubmit={handleVerifyIdentity}>
+                        {/* Read-only Email */}
+                        <label className="x8-field" htmlFor="reg-email">
+                            <span className="x8-field__label">Email Address (Read-only)</span>
+                            <input
+                                id="reg-email"
+                                type="email"
+                                value={firebaseUser.email || ''}
+                                readOnly
+                                className="x8-input"
+                            />
+                        </label>
 
-                        <form onSubmit={handleVerifyIdentity} className="space-y-4">
-                            {/* Read-only Email */}
-                            <div>
-                                <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">
-                                    Email Address (Read-only)
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        id="reg-email"
-                                        type="email"
-                                        value={firebaseUser.email || ''}
-                                        readOnly
-                                        className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg bg-gray-100 text-gray-700 font-medium cursor-not-allowed focus:outline-none text-sm"
-                                    />
-                                    <Lock className="w-4 h-4 text-gray-400 absolute right-3 top-3" />
-                                </div>
-                            </div>
+                        {/* Full Name */}
+                        <label className="x8-field" htmlFor="reg-name">
+                            <span className="x8-field__label">Full Name *</span>
+                            <input
+                                id="reg-name"
+                                name="name"
+                                type="text"
+                                required
+                                placeholder="Santa Claus"
+                                value={formData.name}
+                                onChange={handleChange}
+                                className="x8-input"
+                            />
+                        </label>
 
-                            {/* Full Name */}
-                            <div>
-                                <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 mb-1">
-                                    Full Name <span className="text-red-500">*</span>
-                                </label>
+                        {/* Department & Semester */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label className="x8-field" htmlFor="reg-dept">
+                                <span className="x8-field__label">Department *</span>
+                                <select
+                                    id="reg-dept"
+                                    name="department"
+                                    required
+                                    value={formData.department}
+                                    onChange={handleChange}
+                                    className="x8-select"
+                                >
+                                    <option value="" disabled>Select Department</option>
+                                    {departments.map((dept) => (
+                                        <option key={dept} value={dept}>{dept}</option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <label className="x8-field" htmlFor="reg-sem">
+                                <span className="x8-field__label">Semester *</span>
+                                <select
+                                    id="reg-sem"
+                                    name="semester"
+                                    required
+                                    value={formData.semester}
+                                    onChange={handleChange}
+                                    className="x8-select"
+                                >
+                                    <option value="" disabled>Select Semester</option>
+                                    {semesters.map((sem) => (
+                                        <option key={sem} value={sem}>{sem}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+
+                        {/* Roll Number & Identifier */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label className="x8-field" htmlFor="reg-roll">
+                                <span className="x8-field__label">Roll Number *</span>
                                 <input
-                                    id="reg-name"
-                                    name="name"
+                                    id="reg-roll"
+                                    name="rollNumber"
                                     type="text"
                                     required
-                                    placeholder="Santa Claus"
-                                    value={formData.name}
+                                    placeholder="e.g., 24"
+                                    value={formData.rollNumber}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green focus:border-christmas-green outline-none"
+                                    className="x8-input"
                                 />
-                            </div>
+                            </label>
 
-                            {/* Department & Semester */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label htmlFor="reg-dept" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Department <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        id="reg-dept"
-                                        name="department"
-                                        required
-                                        value={formData.department}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-christmas-green outline-none"
-                                    >
-                                        <option value="" disabled>Select Department</option>
-                                        {departments.map((dept) => (
-                                            <option key={dept} value={dept}>{dept}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                            <label className="x8-field" htmlFor="reg-identifier">
+                                <span className="x8-field__label">Register No. / Admission No. *</span>
+                                <input
+                                    ref={identifierInputRef}
+                                    id="reg-identifier"
+                                    name="identifierEntered"
+                                    type="text"
+                                    required
+                                    placeholder="KGR25CE024 or 26/104/CE/KGR"
+                                    value={formData.identifierEntered}
+                                    onChange={handleChange}
+                                    className="x8-input"
+                                />
+                            </label>
+                        </div>
+                        <p className="x8-field__hint mb-4 -mt-2">
+                            Register No. starts with KGR / LKGR; Admission No. contains /.
+                        </p>
 
-                                <div>
-                                    <label htmlFor="reg-sem" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Semester <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        id="reg-sem"
-                                        name="semester"
-                                        required
-                                        value={formData.semester}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-christmas-green outline-none"
-                                    >
-                                        <option value="" disabled>Select Semester</option>
-                                        {semesters.map((sem) => (
-                                            <option key={sem} value={sem}>{sem}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
+                        {/* Gender & Mobile */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label className="x8-field" htmlFor="reg-gender">
+                                <span className="x8-field__label">Gender *</span>
+                                <select
+                                    id="reg-gender"
+                                    name="gender"
+                                    required
+                                    value={formData.gender}
+                                    onChange={handleChange}
+                                    className="x8-select"
+                                >
+                                    <option value="" disabled>Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </label>
 
-                            {/* Roll Number & Identifier */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label htmlFor="reg-roll" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Roll Number <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        id="reg-roll"
-                                        name="rollNumber"
-                                        type="text"
-                                        required
-                                        placeholder="e.g., 24"
-                                        value={formData.rollNumber}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green outline-none"
-                                    />
-                                </div>
+                            <label className="x8-field" htmlFor="reg-mobile">
+                                <span className="x8-field__label">Mobile Number *</span>
+                                <input
+                                    id="reg-mobile"
+                                    name="mobile"
+                                    type="tel"
+                                    required
+                                    placeholder="10-digit mobile number"
+                                    value={formData.mobile}
+                                    onChange={handleChange}
+                                    className="x8-input"
+                                />
+                            </label>
+                        </div>
 
-                                <div>
-                                    <label htmlFor="reg-identifier" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Register No. / Admission No. <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        ref={identifierInputRef}
-                                        id="reg-identifier"
-                                        name="identifierEntered"
-                                        type="text"
-                                        required
-                                        placeholder="e.g., KGR25CE024 or 26/104/CE/KGR"
-                                        value={formData.identifierEntered}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green outline-none font-mono text-sm"
-                                    />
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-500 -mt-2">
-                                Enter your Register Number (starts with <code>KGR</code> / <code>LKGR</code>) or Admission Number (contains <code>/</code>).
-                            </p>
-
-                            {/* Gender & Mobile */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label htmlFor="reg-gender" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Gender <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        id="reg-gender"
-                                        name="gender"
-                                        required
-                                        value={formData.gender}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-christmas-green outline-none"
-                                    >
-                                        <option value="" disabled>Select Gender</option>
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                        <option value="Other">Other</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label htmlFor="reg-mobile" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Mobile Number <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        id="reg-mobile"
-                                        name="mobile"
-                                        type="tel"
-                                        required
-                                        placeholder="10-digit mobile number"
-                                        value={formData.mobile}
-                                        onChange={handleChange}
-                                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-christmas-green outline-none"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Status / Mismatch / Verification Feedback Banners */}
-                            {verificationState.status === 'IDENTIFIER_MISMATCH' && (
-                                <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2">
-                                    <div className="flex items-start gap-2.5 text-amber-900">
-                                        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                                        <div>
-                                            <h3 className="font-bold text-sm">{verificationState.title}</h3>
-                                            <p className="text-sm text-amber-800 mt-1">{verificationState.message}</p>
-                                            {verificationState.suggestion && (
-                                                <p className="text-sm font-medium text-amber-950 bg-amber-100/80 p-2.5 rounded-lg mt-2">
-                                                    💡 {verificationState.suggestion}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2 pt-1 pl-7">
+                        {/* Alerts */}
+                        {verificationState.status === 'IDENTIFIER_MISMATCH' && (
+                            <div className="x8-alert x8-alert--warn mb-4">
+                                <div className="space-y-2 w-full">
+                                    <span className="x8-alert__title">{verificationState.title}</span>
+                                    <p>{verificationState.message}</p>
+                                    {verificationState.suggestion && (
+                                        <p style={{ color: 'var(--x8-gold-hi)' }}>{verificationState.suggestion}</p>
+                                    )}
+                                    <div className="flex flex-wrap gap-2 pt-1">
                                         <button
                                             type="button"
                                             onClick={handleEditIdentifier}
-                                            className="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-lg transition"
+                                            className="x8-btn x8-btn--sm x8-btn--gold"
                                         >
                                             Edit Identifier
                                         </button>
                                         <button
                                             type="submit"
-                                            className="text-xs font-bold bg-white border border-amber-400 text-amber-900 hover:bg-amber-100 px-3.5 py-1.5 rounded-lg transition"
+                                            className="x8-btn x8-btn--sm x8-btn--night"
                                         >
                                             Retry Verification
                                         </button>
                                     </div>
                                 </div>
-                            )}
-
-                            {showErrorBanner && (
-                                <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3 text-red-900">
-                                    <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                                    <div className="text-sm">
-                                        <p className="font-bold">{verificationState.title}</p>
-                                        <p className="text-red-800 mt-0.5">{verificationState.message}</p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {verificationState.status === 'VERIFIED' && (
-                                <div className="bg-green-50 border-2 border-green-400 rounded-xl p-4 flex items-start gap-3 text-green-900">
-                                    <CheckCircle2 className="w-6 h-6 text-green-600 shrink-0 mt-0.5" />
-                                    <div className="text-sm">
-                                        <p className="font-bold text-base">{verificationState.title}</p>
-                                        <p className="text-green-800 mt-0.5">
-                                            {verificationState.message} Click <strong>Confirm &amp; Join Secret Santa</strong> below to finalize your registration.
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Action Buttons */}
-                            <div className="pt-2 space-y-3">
-                                {verificationState.status !== 'VERIFIED' ? (
-                                    <button
-                                        type="submit"
-                                        disabled={verificationState.status === 'verifying' || submitting}
-                                        className="w-full bg-christmas-green hover:bg-green-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                                    >
-                                        {verificationState.status === 'verifying' ? (
-                                            <>
-                                                <Loader2 className="w-5 h-5 animate-spin" /> Verifying against Electoral List...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <ShieldCheck className="w-5 h-5" /> Verify Identity
-                                            </>
-                                        )}
-                                    </button>
-                                ) : (
-                                    <>
-                                        <button
-                                            type="button"
-                                            onClick={handleCompleteRegistration}
-                                            disabled={submitting}
-                                            className="w-full bg-christmas-red hover:bg-red-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                                        >
-                                            {submitting ? (
-                                                <>
-                                                    <Loader2 className="w-5 h-5 animate-spin" /> Finalizing Registration...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    Confirm &amp; Join Secret Santa <ArrowRight className="w-5 h-5" />
-                                                </>
-                                            )}
-                                        </button>
-                                        <p className="text-center text-xs text-gray-500">
-                                            By clicking Confirm &amp; Join Secret Santa, you agree to our{' '}
-                                            <Link to="/terms" className="text-christmas-red font-semibold underline hover:text-red-800">
-                                                Terms and Conditions
-                                            </Link>
-                                            .
-                                        </p>
-                                    </>
-                                )}
                             </div>
-                        </form>
+                        )}
 
-                        {/* Contact Admin on WhatsApp */}
-                        <div className="mt-6 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-600">
-                            <span>Having trouble verifying your details?</span>
-                            <a
-                                href={ADMIN_WHATSAPP_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-lg transition shadow-sm"
-                            >
-                                <MessageCircle className="w-4 h-4" /> Contact Admin on WhatsApp
-                            </a>
+                        {showErrorBanner && (
+                            <div className="x8-alert x8-alert--err mb-4">
+                                <div>
+                                    <span className="x8-alert__title">{verificationState.title}</span>
+                                    {verificationState.message}
+                                </div>
+                            </div>
+                        )}
+
+                        {verificationState.status === 'VERIFIED' && (
+                            <div className="x8-alert x8-alert--ok mb-4">
+                                <div>
+                                    <span className="x8-alert__title">{verificationState.title}</span>
+                                    {verificationState.message}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Submit / Verify Actions */}
+                        <div className="space-y-3 pt-2">
+                            {verificationState.status !== 'VERIFIED' ? (
+                                <button
+                                    type="submit"
+                                    disabled={verificationState.status === 'verifying' || submitting}
+                                    className="x8-btn x8-btn--green x8-btn--block"
+                                >
+                                    {verificationState.status === 'verifying' ? 'Verifying...' : 'Verify Identity'}
+                                </button>
+                            ) : (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={handleCompleteRegistration}
+                                        disabled={submitting}
+                                        className="x8-btn x8-btn--gold x8-btn--glow x8-btn--block"
+                                    >
+                                        {submitting ? 'Joining...' : 'Confirm & Join Secret Santa'}
+                                    </button>
+                                    <p className="text-center x8-text-sm">
+                                        By clicking Confirm &amp; Join Secret Santa, you agree to our{' '}
+                                        <Link to="/terms" className="x8-link">
+                                            Terms and Conditions
+                                        </Link>
+                                        .
+                                    </p>
+                                </>
+                            )}
                         </div>
+                    </form>
+
+                    {/* Contact Admin on WhatsApp */}
+                    <div className="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <span className="x8-text-sm x8-muted">Need help verifying your details?</span>
+                        <a
+                            href={ADMIN_WHATSAPP_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="x8-btn x8-btn--sm x8-btn--green"
+                        >
+                            Contact Admin (WhatsApp)
+                        </a>
                     </div>
                 </div>
-            </div>
+            </main>
 
             <SiteFooter />
         </div>

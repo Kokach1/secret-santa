@@ -1,0 +1,33 @@
+/* ==========================================================================
+   fb-badges.css — Badges      (Pixel Xmas Elements · Feedback)
+   Small status chips: default, --red, --green, --gold, --ice, --ghost, plus a blinking --dot.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-badge {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-badge {
+  --bd: var(--x8-ink); --b-bg: var(--x8-night-600); --b-fg: #fff;
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: var(--px); padding: 5px 8px 6px;
+  background: var(--b-bg); color: var(--b-fg);
+  font: 8px / 1.2 var(--x8-font-display); text-transform: uppercase;
+  box-shadow: var(--x8-edge);
+  --px: 2px;
+}
+.x8-badge--red   { --b-bg: var(--x8-red); }
+.x8-badge--green { --b-bg: var(--x8-green); }
+.x8-badge--gold  { --b-bg: var(--x8-gold); --b-fg: var(--x8-ink); }
+.x8-badge--ice   { --b-bg: var(--x8-ice); --b-fg: var(--x8-ink); }
+.x8-badge--ghost { --b-bg: transparent; --bd: currentColor; --b-fg: var(--x8-ice); }
+.x8-badge--dot::before { content: ""; width: 6px; height: 6px; background: currentColor; animation: x8-blink 1s steps(1, end) infinite; }
+@keyframes x8-blink { 50% { opacity: 0; } }

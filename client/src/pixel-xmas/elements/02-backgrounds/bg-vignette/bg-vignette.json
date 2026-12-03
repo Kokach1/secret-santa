@@ -1,0 +1,31 @@
+{
+  "id": "bg-vignette",
+  "name": "Vignette overlay",
+  "category": "Backgrounds",
+  "description": "Darkened corners for depth. Stack above a background, below content.",
+  "classes": "x8-bg-vignette",
+  "cssClasses": [
+    "x8-bg-vignette"
+  ],
+  "html": "<div style=\"position:relative;height:200px;overflow:hidden;background:var(--x8-night-900)\"><div class=\"x8-bg-vignette\"></div></div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/02-backgrounds/bg-vignette/bg-vignette.html",
+    "snippet": "elements/02-backgrounds/bg-vignette/bg-vignette.snippet.html",
+    "meta": "elements/02-backgrounds/bg-vignette/bg-vignette.json",
+    "preview": "elements/02-backgrounds/bg-vignette/bg-vignette.preview.png",
+    "css": "elements/02-backgrounds/bg-vignette/bg-vignette.css"
+  },
+  "bytes": {
+    "css": 157,
+    "js": 0
+  },
+  "interactive": false
+}

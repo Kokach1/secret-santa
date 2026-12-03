@@ -33,8 +33,9 @@ const GoogleProtectedRoute = () => {
   const { firebaseUser, authLoading } = useAuth();
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-christmas-white text-gray-600">
-        Loading authentication...
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4">
+        <span className="x8-ld-gift"><i className="x8-ld-gift__lid" /><i className="x8-ld-gift__box" /></span>
+        <span className="x8-h4">Loading session...</span>
       </div>
     );
   }
@@ -48,14 +49,21 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-christmas-white font-sans text-gray-900 relative overflow-x-hidden">
+        {/* Global Pixel Winter Night Backdrop */}
+        <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden x8-bg-sky" aria-hidden="true">
+          <div className="x8-bg-stars" />
+          <div className="x8-bg-snow x8-bg-snow--slow" />
+          <div className="x8-bg-vignette" />
+        </div>
+
+        <div className="min-h-screen relative overflow-x-hidden">
           <Routes>
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
 
-            {/* Google-Authenticated Registration Route */}
+            {/* Authenticated Registration Route */}
             <Route element={<GoogleProtectedRoute />}>
               <Route path="/register" element={<RegisterPage />} />
             </Route>

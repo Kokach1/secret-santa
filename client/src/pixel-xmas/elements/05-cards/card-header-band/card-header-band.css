@@ -1,0 +1,48 @@
+/* ==========================================================================
+   card-header-band.css — Card with header band      (Pixel Xmas Elements · Cards)
+   A coloured title strip across the top of a card (default red, --green, --gold, --night).
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-card {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-card {
+  --bd: var(--x8-ink);
+  --card-bg: var(--x8-night-800);
+  --card-fg: var(--x8-cream);
+  position: relative;
+  margin: var(--px);
+  padding: var(--x8-s5);
+  background: var(--card-bg);
+  color: var(--card-fg);
+  box-shadow:
+    var(--x8-edge),
+    inset var(--px) var(--px) 0 0 rgba(255, 255, 255, .12),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 rgba(0, 0, 0, .28),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) rgba(0, 0, 0, .35);
+}
+.x8-card__head {
+  margin: calc(var(--x8-s5) * -1) calc(var(--x8-s5) * -1) var(--x8-s4);
+  padding: var(--x8-s3) var(--x8-s5);
+  background: var(--head-bg, var(--x8-red));
+  color: var(--head-fg, #fff);
+  font: 12px / 1.5 var(--x8-font-display);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: var(--x8-s3);
+  box-shadow: inset 0 calc(var(--px) * -1) 0 rgba(0, 0, 0, .25);
+}
+.x8-card__head--green { --head-bg: var(--x8-green); }
+.x8-card__head--gold  { --head-bg: var(--x8-gold); --head-fg: var(--x8-ink); }
+.x8-card__head--night { --head-bg: var(--x8-night-700); }
+
+.x8-sprite { display: inline-block; vertical-align: middle; line-height: 0; image-rendering: pixelated; }
+.x8-sprite img { display: block; image-rendering: pixelated; }

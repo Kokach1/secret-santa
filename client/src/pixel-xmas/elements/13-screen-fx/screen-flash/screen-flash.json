@@ -1,0 +1,35 @@
+{
+  "id": "screen-flash",
+  "name": "Screen flash",
+  "category": "Screen FX",
+  "description": "A white full-screen flash for big moments (reveals, wins). X8.flash().",
+  "classes": "X8.flash() · x8-flash",
+  "cssClasses": [
+    "x8-flash"
+  ],
+  "html": "",
+  "api": [
+    "X8.flash();"
+  ],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css",
+      "_shared/x8-core.js"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/13-screen-fx/screen-flash/screen-flash.html",
+    "snippet": "elements/13-screen-fx/screen-flash/screen-flash.snippet.html",
+    "meta": "elements/13-screen-fx/screen-flash/screen-flash.json",
+    "preview": "elements/13-screen-fx/screen-flash/screen-flash.preview.png",
+    "css": "elements/13-screen-fx/screen-flash/screen-flash.css",
+    "js": "elements/13-screen-fx/screen-flash/screen-flash.js"
+  },
+  "bytes": {
+    "css": 220,
+    "js": 427
+  },
+  "interactive": true
+}

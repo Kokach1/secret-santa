@@ -1,0 +1,47 @@
+/* ==========================================================================
+   data-table.css — Table      (Pixel Xmas Elements · Data)
+   Striped pixel table. Scrolls sideways inside its wrapper on phones. Use x8-num for right-aligned numbers.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-badge,
+.x8-table-wrap {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-badge {
+  --bd: var(--x8-ink); --b-bg: var(--x8-night-600); --b-fg: #fff;
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: var(--px); padding: 5px 8px 6px;
+  background: var(--b-bg); color: var(--b-fg);
+  font: 8px / 1.2 var(--x8-font-display); text-transform: uppercase;
+  box-shadow: var(--x8-edge);
+  --px: 2px;
+}
+.x8-badge--red   { --b-bg: var(--x8-red); }
+.x8-badge--green { --b-bg: var(--x8-green); }
+
+.x8-table-wrap {
+  --bd: var(--x8-ink);
+  margin: var(--px); overflow-x: auto; background: var(--x8-night-900);
+  box-shadow: var(--x8-edge);
+}
+.x8-table { width: 100%; border-collapse: collapse; font-size: var(--x8-fs-body); min-width: 560px; }
+.x8-table th {
+  position: sticky; top: 0;
+  padding: 12px; text-align: left; white-space: nowrap;
+  background: var(--x8-red); color: #fff;
+  font: 9px var(--x8-font-display); text-transform: uppercase;
+  box-shadow: inset 0 calc(var(--px) * -1) 0 var(--x8-red-lo);
+}
+.x8-table td { padding: 10px 12px; border-top: 2px solid rgba(255, 255, 255, .06); }
+.x8-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .04); }
+.x8-table tbody tr:hover td { background: rgba(255, 210, 63, .14); }
+.x8-table .x8-num { text-align: right; font-variant-numeric: tabular-nums; }

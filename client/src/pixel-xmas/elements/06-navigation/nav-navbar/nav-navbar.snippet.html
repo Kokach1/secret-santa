@@ -1,0 +1,20 @@
+<!-- ==========================================================================
+  ELEMENT  : nav-navbar — Navbar with string lights
+  CATEGORY : Navigation
+  WHAT     : Header bar with brand + actions. Drop <div class="x8-lights"> inside for blinking Christmas bulbs along the bottom edge.
+  CLASSES  : x8-btn x8-btn--night x8-btn--sm x8-hide-sm x8-lights x8-navbar x8-navbar__actions x8-navbar__brand x8-navbar__inner x8-navbar__user x8-sprite
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="nav-navbar.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) Before </body>: <script src="nav-navbar.js"></script>
+  ========================================================================== -->
+
+<div style="position:relative;height:110px;overflow:hidden">
+<header class="x8-navbar" style="position:relative">
+  <div class="x8-navbar__inner">
+    <a class="x8-navbar__brand" href="#"><span class="x8-sprite" data-sprite="gift" data-scale="2"></span> Secret Santa</a>
+    <div class="x8-navbar__actions"><span class="x8-navbar__user x8-hide-sm">Welcome, Asha</span><button class="x8-btn x8-btn--sm x8-btn--night">Logout</button></div>
+  </div>
+  <div class="x8-lights"></div>
+</header></div>

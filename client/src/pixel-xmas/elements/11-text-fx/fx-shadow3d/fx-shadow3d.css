@@ -1,0 +1,22 @@
+/* ==========================================================================
+   fx-shadow3d.css — 3D shadow text      (Pixel Xmas Elements · Text FX)
+   Stacked hard shadow gives chunky 3D lettering.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-h2 {
+  font-family: var(--x8-font-display);
+  font-weight: 400;
+  line-height: 1.5;
+  margin: 0 0 var(--x8-s4);
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.x8-h2 { font-size: var(--x8-fs-h2); }
+
+.x8-fx-shadow3d {
+  color: var(--x8-gold);
+  text-shadow: 2px 2px 0 var(--x8-gold-lo), 4px 4px 0 var(--x8-red), 6px 6px 0 var(--x8-red-lo), 8px 8px 0 var(--x8-ink);
+}

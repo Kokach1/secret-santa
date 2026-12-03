@@ -1,0 +1,35 @@
+{
+  "id": "card-gift",
+  "name": "Gift-wrapped card",
+  "category": "Cards",
+  "description": "A ribbon and bow over the top edge (x8-card--gift), plus an optional corner ribbon (x8-ribbon).",
+  "classes": "x8-card--gift · x8-ribbon",
+  "cssClasses": [
+    "x8-card",
+    "x8-card--gift",
+    "x8-card--paper",
+    "x8-card__title",
+    "x8-ribbon"
+  ],
+  "html": "<div class=\"x8-card x8-card--gift x8-card--paper\" style=\"max-width:360px\">\n  <span class=\"x8-ribbon\">New!</span>\n  <h3 class=\"x8-card__title\">Surprise inside</h3>Your Secret Child awaits.\n</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/05-cards/card-gift/card-gift.html",
+    "snippet": "elements/05-cards/card-gift/card-gift.snippet.html",
+    "meta": "elements/05-cards/card-gift/card-gift.json",
+    "preview": "elements/05-cards/card-gift/card-gift.preview.png",
+    "css": "elements/05-cards/card-gift/card-gift.css"
+  },
+  "bytes": {
+    "css": 1752,
+    "js": 0
+  },
+  "interactive": false
+}

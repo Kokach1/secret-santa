@@ -1,0 +1,34 @@
+{
+  "id": "bg-sky",
+  "name": "Banded sky",
+  "category": "Backgrounds",
+  "description": "Hard colour stops instead of a smooth gradient = pixel-art sky bands. Night (default), --dusk and --day.",
+  "classes": "x8-bg-sky · --dusk · --day",
+  "cssClasses": [
+    "x8-bg-sky",
+    "x8-bg-sky--day",
+    "x8-bg-sky--dusk",
+    "x8-grid"
+  ],
+  "html": "<div class=\"x8-grid\" style=\"--min:140px;--gap:12px\">\n  <div class=\"x8-bg-sky\" style=\"height:120px\"></div>\n  <div class=\"x8-bg-sky x8-bg-sky--dusk\" style=\"height:120px\"></div>\n  <div class=\"x8-bg-sky x8-bg-sky--day\" style=\"height:120px\"></div>\n</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/02-backgrounds/bg-sky/bg-sky.html",
+    "snippet": "elements/02-backgrounds/bg-sky/bg-sky.snippet.html",
+    "meta": "elements/02-backgrounds/bg-sky/bg-sky.json",
+    "preview": "elements/02-backgrounds/bg-sky/bg-sky.preview.png",
+    "css": "elements/02-backgrounds/bg-sky/bg-sky.css"
+  },
+  "bytes": {
+    "css": 559,
+    "js": 0
+  },
+  "interactive": false
+}

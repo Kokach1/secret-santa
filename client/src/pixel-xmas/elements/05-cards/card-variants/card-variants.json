@@ -1,0 +1,39 @@
+{
+  "id": "card-variants",
+  "name": "Card variants",
+  "category": "Cards",
+  "description": "Bevelled surface with a hard drop shadow: default night, --paper, --night, --red, --green, --gold, --sm, and a --hover lift.",
+  "classes": "x8-card · --paper --night --red --green --gold",
+  "cssClasses": [
+    "x8-card",
+    "x8-card--gold",
+    "x8-card--green",
+    "x8-card--hover",
+    "x8-card--night",
+    "x8-card--paper",
+    "x8-card--red",
+    "x8-card__title",
+    "x8-grid"
+  ],
+  "html": "<div class=\"x8-grid\" style=\"--min:200px;--gap:24px\">\n  <div class=\"x8-card\"><h3 class=\"x8-card__title\">Default</h3>Night blue card.</div>\n  <div class=\"x8-card x8-card--paper\"><h3 class=\"x8-card__title\">Paper</h3>Cream card for forms.</div>\n  <div class=\"x8-card x8-card--green\"><h3 class=\"x8-card__title\">Green</h3>Evergreen card.</div>\n  <div class=\"x8-card x8-card--red\"><h3 class=\"x8-card__title\">Red</h3>Santa-suit card.</div>\n  <div class=\"x8-card x8-card--gold\"><h3 class=\"x8-card__title\">Gold</h3>Highlight card.</div>\n  <div class=\"x8-card x8-card--hover\"><h3 class=\"x8-card__title\">Hover</h3>Lifts on hover.</div>\n</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/05-cards/card-variants/card-variants.html",
+    "snippet": "elements/05-cards/card-variants/card-variants.snippet.html",
+    "meta": "elements/05-cards/card-variants/card-variants.json",
+    "preview": "elements/05-cards/card-variants/card-variants.preview.png",
+    "css": "elements/05-cards/card-variants/card-variants.css"
+  },
+  "bytes": {
+    "css": 1413,
+    "js": 0
+  },
+  "interactive": false
+}

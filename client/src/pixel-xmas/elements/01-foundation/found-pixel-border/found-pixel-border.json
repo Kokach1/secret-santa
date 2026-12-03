@@ -1,0 +1,33 @@
+{
+  "id": "found-pixel-border",
+  "name": "Pixel border utility",
+  "category": "Foundation",
+  "description": "Four offset box-shadows make a notched \"NES window\" border on any element. Set --bd to change the colour; x8-px--sm makes it 2px; x8-drop adds a hard drop shadow.",
+  "classes": "x8-px · x8-px--sm · x8-drop",
+  "cssClasses": [
+    "x8-drop",
+    "x8-px",
+    "x8-px--sm"
+  ],
+  "html": "<div class=\"x8-px\" style=\"--bd: var(--x8-gold); padding: 16px; background: var(--x8-night-800)\">Gold pixel border</div>\n<div class=\"x8-px x8-px--sm\" style=\"--bd: var(--x8-green-hi); padding: 16px; background: var(--x8-night-800); margin-top: 12px\">Thin (2px) green border</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/01-foundation/found-pixel-border/found-pixel-border.html",
+    "snippet": "elements/01-foundation/found-pixel-border/found-pixel-border.snippet.html",
+    "meta": "elements/01-foundation/found-pixel-border/found-pixel-border.json",
+    "preview": "elements/01-foundation/found-pixel-border/found-pixel-border.preview.png",
+    "css": "elements/01-foundation/found-pixel-border/found-pixel-border.css"
+  },
+  "bytes": {
+    "css": 374,
+    "js": 0
+  },
+  "interactive": false
+}

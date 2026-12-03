@@ -1,0 +1,42 @@
+{
+  "id": "nav-navbar",
+  "name": "Navbar with string lights",
+  "category": "Navigation",
+  "description": "Header bar with brand + actions. Drop <div class=\"x8-lights\"> inside for blinking Christmas bulbs along the bottom edge.",
+  "classes": "x8-navbar · __brand · __actions · x8-lights",
+  "cssClasses": [
+    "x8-btn",
+    "x8-btn--night",
+    "x8-btn--sm",
+    "x8-hide-sm",
+    "x8-lights",
+    "x8-navbar",
+    "x8-navbar__actions",
+    "x8-navbar__brand",
+    "x8-navbar__inner",
+    "x8-navbar__user",
+    "x8-sprite"
+  ],
+  "html": "<div style=\"position:relative;height:110px;overflow:hidden\">\n<header class=\"x8-navbar\" style=\"position:relative\">\n  <div class=\"x8-navbar__inner\">\n    <a class=\"x8-navbar__brand\" href=\"#\"><span class=\"x8-sprite\" data-sprite=\"gift\" data-scale=\"2\"></span> Secret Santa</a>\n    <div class=\"x8-navbar__actions\"><span class=\"x8-navbar__user x8-hide-sm\">Welcome, Asha</span><button class=\"x8-btn x8-btn--sm x8-btn--night\">Logout</button></div>\n  </div>\n  <div class=\"x8-lights\"></div>\n</header></div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/06-navigation/nav-navbar/nav-navbar.html",
+    "snippet": "elements/06-navigation/nav-navbar/nav-navbar.snippet.html",
+    "meta": "elements/06-navigation/nav-navbar/nav-navbar.json",
+    "preview": "elements/06-navigation/nav-navbar/nav-navbar.preview.png",
+    "css": "elements/06-navigation/nav-navbar/nav-navbar.css",
+    "js": "elements/06-navigation/nav-navbar/nav-navbar.js"
+  },
+  "bytes": {
+    "css": 5944,
+    "js": 4199
+  },
+  "interactive": false
+}

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gift, AlertCircle, Mail, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import SiteFooter from '../components/SiteFooter';
+import PixelSprite from '../components/PixelSprite';
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -20,7 +20,6 @@ export default function LoginPage() {
     useEffect(() => {
         if (authLoading) return;
 
-        // Keep existing admin session redirect working
         const storedUserStr = localStorage.getItem('user');
         if (storedUserStr) {
             try {
@@ -68,55 +67,53 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col justify-between bg-[url('https://www.transparenttextures.com/patterns/snow.png')] bg-christmas-red/10">
-            <div className="flex-1 flex flex-col items-center justify-center p-4">
-                <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-xl max-w-md w-full border-t-8 border-christmas-red">
-                    <div className="flex justify-center mb-5">
-                        <div className="bg-christmas-green p-4 rounded-full shadow-lg">
-                            <Gift className="w-12 h-12 text-christmas-gold" />
-                        </div>
+        <div className="min-h-screen flex flex-col justify-between">
+            <main className="flex-1 flex flex-col items-center justify-center p-4">
+                <div className="text-center mb-6 space-y-3">
+                    <div className="flex justify-center">
+                        <PixelSprite name="santa" scale={4} className="x8-sprite--bob" />
                     </div>
-
-                    <h1 className="text-3xl sm:text-4xl font-christmas font-bold text-center text-christmas-red mb-6">
+                    <h1 className="x8-h1 x8-fx-shadow3d x8-fx-snowcap">
                         Secret Santa CEK
                     </h1>
+                </div>
+
+                <div className="x8-card x8-card--gift max-w-md w-full">
+                    <span className="x8-ribbon">CEK 2026</span>
 
                     {error && (
-                        <div className="mb-4 text-red-700 bg-red-50 border border-red-200 p-3 rounded-lg text-sm flex gap-2 items-start">
-                            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                            <span>{error}</span>
+                        <div className="x8-alert x8-alert--err mb-4">
+                            <div>
+                                <span className="x8-alert__title">Oops</span>
+                                {error}
+                            </div>
                         </div>
                     )}
 
-                    <form onSubmit={handleEmailSubmit} className="space-y-4">
-                        <div>
-                            <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1">
-                                Email Address
-                            </label>
-                            <div className="relative">
-                                <input
-                                    id="login-email"
-                                    type="email"
-                                    required
-                                    placeholder="you@gmail.com"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-christmas-red focus:border-christmas-red outline-none"
-                                />
-                                <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
-                            </div>
-                        </div>
+                    <form onSubmit={handleEmailSubmit}>
+                        <label className="x8-field" htmlFor="login-email">
+                            <span className="x8-field__label">Email Address</span>
+                            <input
+                                id="login-email"
+                                type="email"
+                                required
+                                placeholder="you@gmail.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className="x8-input"
+                            />
+                        </label>
 
                         <button
                             type="submit"
                             disabled={submitting || authLoading}
-                            className="w-full bg-christmas-red hover:bg-red-800 text-white font-bold py-3.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="x8-btn x8-btn--block x8-btn--shine mt-2"
                         >
-                            {submitting || authLoading ? 'Continuing...' : <>Create Account <ArrowRight className="w-4 h-4" /></>}
+                            {submitting || authLoading ? 'Loading...' : 'Create Account'}
                         </button>
                     </form>
                 </div>
-            </div>
+            </main>
 
             <SiteFooter />
         </div>

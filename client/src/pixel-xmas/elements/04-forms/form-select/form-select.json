@@ -1,0 +1,33 @@
+{
+  "id": "form-select",
+  "name": "Select",
+  "category": "Forms",
+  "description": "Native <select> restyled, so it stays accessible and mobile-friendly. Custom 4-step pixel arrow.",
+  "classes": "x8-select",
+  "cssClasses": [
+    "x8-field",
+    "x8-field__label",
+    "x8-select"
+  ],
+  "html": "<label class=\"x8-field\"><span class=\"x8-field__label\">Department</span>\n  <select class=\"x8-select\"><option>Computer Science</option><option>Electronics</option><option>Mechanical</option></select></label>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/04-forms/form-select/form-select.html",
+    "snippet": "elements/04-forms/form-select/form-select.snippet.html",
+    "meta": "elements/04-forms/form-select/form-select.json",
+    "preview": "elements/04-forms/form-select/form-select.preview.png",
+    "css": "elements/04-forms/form-select/form-select.css"
+  },
+  "bytes": {
+    "css": 1596,
+    "js": 0
+  },
+  "interactive": false
+}

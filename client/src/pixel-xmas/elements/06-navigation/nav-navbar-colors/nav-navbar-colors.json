@@ -1,0 +1,35 @@
+{
+  "id": "nav-navbar-colors",
+  "name": "Navbar colours",
+  "category": "Navigation",
+  "description": "Navbar colour variants: default red, --green, --night.",
+  "classes": "x8-navbar--green · --night",
+  "cssClasses": [
+    "x8-navbar",
+    "x8-navbar--green",
+    "x8-navbar--night",
+    "x8-navbar__brand",
+    "x8-navbar__inner"
+  ],
+  "html": "<header class=\"x8-navbar x8-navbar--green\" style=\"position:relative;margin-bottom:12px\"><div class=\"x8-navbar__inner\"><span class=\"x8-navbar__brand\">Green</span></div></header>\n<header class=\"x8-navbar x8-navbar--night\" style=\"position:relative\"><div class=\"x8-navbar__inner\"><span class=\"x8-navbar__brand\">Night</span></div></header>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/06-navigation/nav-navbar-colors/nav-navbar-colors.html",
+    "snippet": "elements/06-navigation/nav-navbar-colors/nav-navbar-colors.snippet.html",
+    "meta": "elements/06-navigation/nav-navbar-colors/nav-navbar-colors.json",
+    "preview": "elements/06-navigation/nav-navbar-colors/nav-navbar-colors.preview.png",
+    "css": "elements/06-navigation/nav-navbar-colors/nav-navbar-colors.css"
+  },
+  "bytes": {
+    "css": 1146,
+    "js": 0
+  },
+  "interactive": false
+}

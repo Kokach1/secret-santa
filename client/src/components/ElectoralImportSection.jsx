@@ -1,15 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import {
-    FileSpreadsheet,
-    Upload,
-    CheckCircle2,
-    XCircle,
-    AlertTriangle,
-    Loader2,
-    Database,
-    Trash2,
-} from 'lucide-react';
 import API_URL from '../config';
+import PixelSprite from './PixelSprite';
 
 function formatTimestamp(ts) {
     if (!ts) return 'N/A';
@@ -19,7 +10,7 @@ function formatTimestamp(ts) {
 
 export default function ElectoralImportSection() {
     const fileInputRef = useRef(null);
-    const [statusData, setStatusData] = useState({ activeList: null, history: [] });
+    const [statusData, setStatusData] = useState({ activeList: null });
     const [loadingStatus, setLoadingStatus] = useState(true);
 
     const [selectedFile, setSelectedFile] = useState(null);
@@ -181,119 +172,111 @@ export default function ElectoralImportSection() {
     const active = statusData.activeList;
 
     return (
-        <section className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                        <FileSpreadsheet className="text-christmas-green" /> Electoral Roll Management
-                    </h2>
-                    <p className="text-sm text-gray-500 mt-0.5">
-                        Upload the official college electoral roll (.xlsx / .xls) used as the source of truth for student verification.
-                    </p>
+        <section className="x8-card">
+            <div className="x8-card__head x8-card__head--green flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                    <PixelSprite name="tree" scale={2} />
+                    <span>Electoral Roll Management</span>
                 </div>
 
                 {!loadingStatus && (
                     <div className="flex flex-wrap items-center gap-2">
-                        <div className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${active?.activeVersion ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
-                            <Database className="w-3.5 h-3.5" />
+                        <span className={`x8-badge ${active?.activeVersion ? 'x8-badge--gold' : 'x8-badge--red'}`}>
                             {active?.activeVersion
-                                ? `Active List: v${active.activeVersion} (${active.activeTotalRecords} records)`
-                                : 'No Active Electoral List'}
-                        </div>
+                                ? `Active: v${active.activeVersion} (${active.activeTotalRecords})`
+                                : 'No Active List'}
+                        </span>
                         {active?.activeVersion > 0 && (
                             <button
                                 type="button"
                                 onClick={handleRemoveActiveRoll}
                                 disabled={removing}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition disabled:opacity-50"
+                                className="x8-btn x8-btn--sm x8-btn--night"
                             >
-                                {removing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                                Remove Roll
+                                {removing ? 'Removing...' : 'Remove Roll'}
                             </button>
                         )}
                     </div>
                 )}
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="space-y-5">
                 {/* Active Electoral List Details */}
                 {active?.activeVersion > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200 text-sm">
-                        <div>
-                            <span className="text-gray-500 block text-xs uppercase">Active Version</span>
-                            <span className="font-bold text-gray-900">v{active.activeVersion}</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className="x8-stat py-3 px-2">
+                            <span className="x8-stat__value" style={{ fontSize: '18px' }}>v{active.activeVersion}</span>
+                            <span className="x8-stat__label">Active Version</span>
                         </div>
-                        <div>
-                            <span className="text-gray-500 block text-xs uppercase">File Name</span>
-                            <span className="font-medium text-gray-900 break-all">{active.activeFileName}</span>
+                        <div className="x8-stat py-3 px-2">
+                            <span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-green-hi)' }}>{active.activeTotalRecords}</span>
+                            <span className="x8-stat__label">Records</span>
                         </div>
-                        <div>
-                            <span className="text-gray-500 block text-xs uppercase">Total Imported Records</span>
-                            <span className="font-bold text-green-700">{active.activeTotalRecords}</span>
-                        </div>
-                        <div>
-                            <span className="text-gray-500 block text-xs uppercase">Activated At</span>
-                            <span className="font-medium text-gray-900">{formatTimestamp(active.activeActivatedAt || active.activeUploadedAt)}</span>
+                        <div className="x8-px p-3 col-span-1 sm:col-span-2 flex flex-col justify-center gap-1" style={{ '--bd': 'var(--x8-night-600)', background: 'var(--x8-night-900)' }}>
+                            <span className="x8-h4" style={{ color: 'var(--x8-gold)' }}>File: {active.activeFileName}</span>
+                            <span className="x8-text-sm x8-muted">Activated: {formatTimestamp(active.activeActivatedAt || active.activeUploadedAt)}</span>
                         </div>
                     </div>
                 )}
 
-                {/* Upload Form */}
+                {/* Upload Form using Pixel Dropzone */}
                 {!preview && (
-                    <form onSubmit={handlePreviewUpload} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept=".xlsx,.xls"
-                            onChange={handleFileSelect}
-                            className="flex-1 text-sm text-gray-700 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-800 hover:file:bg-green-100 border border-gray-200 rounded-lg p-1.5"
-                        />
+                    <form onSubmit={handlePreviewUpload} className="space-y-4">
+                        <label className={`x8-dropzone ${selectedFile ? 'is-done' : ''}`}>
+                            <PixelSprite name="gift" scale={3} />
+                            <span className="x8-display" style={{ fontSize: '11px' }}>
+                                {selectedFile ? selectedFile.name : 'Click to select Electoral Excel'}
+                            </span>
+                            <span className="x8-muted x8-text-sm">.xlsx or .xls</span>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".xlsx,.xls"
+                                onChange={handleFileSelect}
+                                className="x8-sr-only"
+                            />
+                        </label>
+
                         <button
                             type="submit"
                             disabled={uploading || !selectedFile}
-                            className="bg-christmas-green hover:bg-green-800 text-white font-bold py-2.5 px-5 rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50"
+                            className="x8-btn x8-btn--green x8-btn--block"
                         >
-                            {uploading ? (
-                                <><Loader2 className="w-4 h-4 animate-spin" /> Parsing...</>
-                            ) : (
-                                <><Upload className="w-4 h-4" /> Upload &amp; Preview</>
-                            )}
+                            {uploading ? 'Parsing Excel...' : 'Upload & Preview'}
                         </button>
                     </form>
                 )}
 
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-800 p-3 rounded-lg text-sm flex items-center gap-2">
-                        <XCircle className="w-4 h-4 shrink-0 text-red-600" />
-                        <span>{error}</span>
+                    <div className="x8-alert x8-alert--err">
+                        <div>{error}</div>
                     </div>
                 )}
 
                 {successMsg && (
-                    <div className="bg-green-50 border border-green-200 text-green-800 p-3 rounded-lg text-sm flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 shrink-0 text-green-600" />
-                        <span>{successMsg}</span>
+                    <div className="x8-alert x8-alert--ok">
+                        <div>{successMsg}</div>
                     </div>
                 )}
 
                 {/* Staged Preview Panel */}
                 {preview && (
-                    <div className="border-2 border-christmas-green/40 rounded-xl p-5 bg-green-50/30 space-y-5">
+                    <div className="x8-px p-4 space-y-5" style={{ '--bd': 'var(--x8-gold)', background: 'var(--x8-night-900)' }}>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h3 className="text-lg font-bold text-gray-900">
-                                    Import Preview: {preview.fileName}
+                                <h3 className="x8-h3" style={{ color: 'var(--x8-gold)' }}>
+                                    Preview: {preview.fileName}
                                 </h3>
-                                <p className="text-xs text-gray-600">
-                                    Worksheet: <strong>{preview.sheetName}</strong> • Column Mapping: <strong>{preview.mappingMode}</strong>
+                                <p className="x8-text-sm x8-muted">
+                                    Sheet: {preview.sheetName} • Mapping: {preview.mappingMode}
                                 </p>
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <button
                                     type="button"
                                     onClick={handleCancel}
                                     disabled={activating}
-                                    className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold text-sm hover:bg-gray-50"
+                                    className="x8-btn x8-btn--sm x8-btn--night"
                                 >
                                     Cancel
                                 </button>
@@ -301,108 +284,70 @@ export default function ElectoralImportSection() {
                                     type="button"
                                     onClick={handleActivate}
                                     disabled={activating || preview.summary.validRows === 0}
-                                    className="px-4 py-2 rounded-lg bg-christmas-green hover:bg-green-800 text-white font-bold text-sm flex items-center gap-2 disabled:opacity-50"
+                                    className="x8-btn x8-btn--sm x8-btn--green"
                                 >
-                                    {activating ? (
-                                        <><Loader2 className="w-4 h-4 animate-spin" /> Activating...</>
-                                    ) : (
-                                        <><CheckCircle2 className="w-4 h-4" /> Confirm &amp; Activate ({preview.summary.validRows})</>
-                                    )}
+                                    {activating ? 'Activating...' : `Activate (${preview.summary.validRows})`}
                                 </button>
                             </div>
                         </div>
 
                         {/* Summary Counters */}
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-                            <div className="bg-white p-3 rounded-lg border border-gray-200">
-                                <div className="text-xs text-gray-500">Total Rows</div>
-                                <div className="text-xl font-bold text-gray-800">{preview.summary.totalRows}</div>
-                            </div>
-                            <div className="bg-white p-3 rounded-lg border border-green-200">
-                                <div className="text-xs text-green-700">Valid Records</div>
-                                <div className="text-xl font-bold text-green-700">{preview.summary.validRows}</div>
-                            </div>
-                            <div className="bg-white p-3 rounded-lg border border-amber-200">
-                                <div className="text-xs text-amber-700">Duplicates</div>
-                                <div className="text-xl font-bold text-amber-700">{preview.summary.duplicateRows}</div>
-                            </div>
-                            <div className="bg-white p-3 rounded-lg border border-red-200">
-                                <div className="text-xs text-red-700">Missing Fields</div>
-                                <div className="text-xl font-bold text-red-700">{preview.summary.missingFieldRows}</div>
-                            </div>
-                            <div className="bg-white p-3 rounded-lg border border-red-200">
-                                <div className="text-xs text-red-700">Invalid Rows</div>
-                                <div className="text-xl font-bold text-red-700">{preview.summary.invalidRows}</div>
-                            </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px' }}>{preview.summary.totalRows}</span><span className="x8-stat__label">Total</span></div>
+                            <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-green-hi)' }}>{preview.summary.validRows}</span><span className="x8-stat__label">Valid</span></div>
+                            <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-gold)' }}>{preview.summary.duplicateRows}</span><span className="x8-stat__label">Duplicates</span></div>
+                            <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-red-hi)' }}>{preview.summary.missingFieldRows}</span><span className="x8-stat__label">Missing</span></div>
+                            <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-red-hi)' }}>{preview.summary.invalidRows}</span><span className="x8-stat__label">Invalid</span></div>
                         </div>
 
-                        {/* Detected Column Mapping */}
-                        <div className="bg-white p-3 rounded-lg border border-gray-200 text-xs">
-                            <span className="font-bold text-gray-700 mr-2">Detected Columns:</span>
-                            {Object.entries(preview.detectedColumns || {}).map(([k, v]) => (
-                                <span key={k} className="inline-block bg-gray-100 text-gray-700 px-2 py-0.5 rounded mr-2 mb-1">
-                                    <strong>{k}</strong> ← {v}
-                                </span>
-                            ))}
-                        </div>
-
-                        {/* Validation Issues */}
+                        {/* Flagged Rows */}
                         {preview.issues?.length > 0 && (
-                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
-                                <h4 className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                                    <AlertTriangle className="w-4 h-4 text-amber-600" />
-                                    Flagged Rows ({preview.issues.length})
-                                </h4>
-                                <div className="max-h-40 overflow-y-auto text-xs space-y-1">
-                                    {preview.issues.map((issue, idx) => (
-                                        <div key={idx} className="bg-white p-2 rounded border border-amber-100 flex justify-between gap-2">
-                                            <span>
-                                                <strong>Row {issue.rowNumber}</strong> ({issue.type}): {issue.reason}
-                                            </span>
-                                            <span className="font-mono text-gray-500 shrink-0">{issue.identifier}</span>
-                                        </div>
-                                    ))}
+                            <div className="x8-alert x8-alert--warn">
+                                <div className="w-full space-y-2">
+                                    <span className="x8-alert__title">Flagged Rows ({preview.issues.length})</span>
+                                    <div className="max-h-36 overflow-y-auto space-y-1 text-base">
+                                        {preview.issues.map((issue, idx) => (
+                                            <div key={idx} className="flex justify-between gap-2 border-b border-white/10 pb-1">
+                                                <span>Row {issue.rowNumber} ({issue.type}): {issue.reason}</span>
+                                                <span>{issue.identifier}</span>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         )}
 
-                        {/* Sample Extracted Rows */}
-                        <div>
-                            <h4 className="text-xs font-bold text-gray-600 uppercase mb-2">
-                                Preview (First {preview.previewRows.length} Valid Records)
-                            </h4>
-                            <div className="overflow-x-auto bg-white rounded-lg border border-gray-200 max-h-72">
-                                <table className="w-full text-left text-xs">
-                                    <thead className="bg-gray-50 text-gray-600 sticky top-0">
-                                        <tr>
-                                            <th className="p-2.5">Sl</th>
-                                            <th className="p-2.5">Roll</th>
-                                            <th className="p-2.5">KTU ID / Admn No</th>
-                                            <th className="p-2.5">Sem</th>
-                                            <th className="p-2.5">Dept</th>
-                                            <th className="p-2.5">Name</th>
-                                            <th className="p-2.5">Gender</th>
+                        {/* Preview Table */}
+                        <div className="x8-table-wrap max-h-72 overflow-y-auto">
+                            <table className="x8-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sl</th>
+                                        <th>Roll</th>
+                                        <th>ID</th>
+                                        <th>Sem</th>
+                                        <th>Dept</th>
+                                        <th>Name</th>
+                                        <th>Gender</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {preview.previewRows.map((row, i) => (
+                                        <tr key={i}>
+                                            <td>{row.serialNumber}</td>
+                                            <td>{row.rollNumber}</td>
+                                            <td>{row.identifier}</td>
+                                            <td>{row.semester}</td>
+                                            <td>{row.department}</td>
+                                            <td>{row.name}</td>
+                                            <td>{row.gender}</td>
                                         </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-100">
-                                        {preview.previewRows.map((row, i) => (
-                                            <tr key={i}>
-                                                <td className="p-2.5 text-gray-500">{row.serialNumber}</td>
-                                                <td className="p-2.5 font-mono">{row.rollNumber}</td>
-                                                <td className="p-2.5 font-mono font-semibold">{row.identifier}</td>
-                                                <td className="p-2.5">{row.semester}</td>
-                                                <td className="p-2.5">{row.department}</td>
-                                                <td className="p-2.5 font-medium">{row.name}</td>
-                                                <td className="p-2.5 text-gray-500">{row.gender}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 )}
-
             </div>
         </section>
     );

@@ -1,0 +1,35 @@
+{
+  "id": "form-text-input",
+  "name": "Text input",
+  "category": "Forms",
+  "description": "Label, control, hint and error live in an x8-field. Add .is-error / .is-ok to the input for state.",
+  "classes": "x8-field · x8-field__label · x8-input",
+  "cssClasses": [
+    "x8-field",
+    "x8-field__error",
+    "x8-field__hint",
+    "x8-field__label",
+    "x8-input"
+  ],
+  "html": "<label class=\"x8-field\">\n  <span class=\"x8-field__label\">Email address</span>\n  <input class=\"x8-input\" type=\"email\" placeholder=\"you@gmail.com\">\n  <span class=\"x8-field__hint\">We'll never share it.</span>\n</label>\n<label class=\"x8-field\">\n  <span class=\"x8-field__label\">Roll number</span>\n  <input class=\"x8-input is-error\" value=\"12-AB\">\n  <span class=\"x8-field__error\">That roll number looks wrong.</span>\n</label>\n<label class=\"x8-field\">\n  <span class=\"x8-field__label\">Verified</span>\n  <input class=\"x8-input is-ok\" value=\"elf@northpole.org\">\n</label>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/04-forms/form-text-input/form-text-input.html",
+    "snippet": "elements/04-forms/form-text-input/form-text-input.snippet.html",
+    "meta": "elements/04-forms/form-text-input/form-text-input.json",
+    "preview": "elements/04-forms/form-text-input/form-text-input.preview.png",
+    "css": "elements/04-forms/form-text-input/form-text-input.css"
+  },
+  "bytes": {
+    "css": 1366,
+    "js": 0
+  },
+  "interactive": false
+}

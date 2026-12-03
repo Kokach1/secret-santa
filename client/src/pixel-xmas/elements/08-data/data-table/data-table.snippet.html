@@ -1,0 +1,19 @@
+<!-- ==========================================================================
+  ELEMENT  : data-table — Table
+  CATEGORY : Data
+  WHAT     : Striped pixel table. Scrolls sideways inside its wrapper on phones. Use x8-num for right-aligned numbers.
+  CLASSES  : x8-badge x8-badge--green x8-badge--red x8-num x8-table x8-table-wrap
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="data-table.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) No script needed.
+  ========================================================================== -->
+
+<div class="x8-table-wrap"><table class="x8-table">
+  <thead><tr><th>Name</th><th>Dept / Sem</th><th>Status</th><th class="x8-num">Gifts</th></tr></thead>
+  <tbody>
+    <tr><td>Asha K</td><td>CSE / S5</td><td><span class="x8-badge x8-badge--green">Verified</span></td><td class="x8-num">3</td></tr>
+    <tr><td>Rohan M</td><td>ECE / S3</td><td><span class="x8-badge x8-badge--red">Pending</span></td><td class="x8-num">0</td></tr>
+    <tr><td>Mia J</td><td>ME / S7</td><td><span class="x8-badge x8-badge--green">Verified</span></td><td class="x8-num">2</td></tr>
+  </tbody></table></div>

@@ -1,0 +1,36 @@
+{
+  "id": "btn-animated",
+  "name": "Animated buttons",
+  "category": "Buttons",
+  "description": "Attention-grabbing modifiers: --glow (pulsing halo), --shine (light sweep), --wiggle (on hover). Use one primary CTA per screen.",
+  "classes": "x8-btn--glow · --shine · --wiggle",
+  "cssClasses": [
+    "x8-btn",
+    "x8-btn--glow",
+    "x8-btn--gold",
+    "x8-btn--green",
+    "x8-btn--shine",
+    "x8-btn--wiggle"
+  ],
+  "html": "<button class=\"x8-btn x8-btn--gold x8-btn--glow\">Glow</button>\n<button class=\"x8-btn x8-btn--shine\">Shine</button>\n<button class=\"x8-btn x8-btn--green x8-btn--wiggle\">Hover me</button>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/03-buttons/btn-animated/btn-animated.html",
+    "snippet": "elements/03-buttons/btn-animated/btn-animated.snippet.html",
+    "meta": "elements/03-buttons/btn-animated/btn-animated.json",
+    "preview": "elements/03-buttons/btn-animated/btn-animated.preview.png",
+    "css": "elements/03-buttons/btn-animated/btn-animated.css"
+  },
+  "bytes": {
+    "css": 2586,
+    "js": 0
+  },
+  "interactive": false
+}

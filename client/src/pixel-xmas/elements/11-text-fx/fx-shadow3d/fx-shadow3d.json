@@ -1,0 +1,32 @@
+{
+  "id": "fx-shadow3d",
+  "name": "3D shadow text",
+  "category": "Text FX",
+  "description": "Stacked hard shadow gives chunky 3D lettering.",
+  "classes": "x8-fx-shadow3d",
+  "cssClasses": [
+    "x8-fx-shadow3d",
+    "x8-h2"
+  ],
+  "html": "<span class=\"x8-h2 x8-fx-shadow3d\">3D shadow</span>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/11-text-fx/fx-shadow3d/fx-shadow3d.html",
+    "snippet": "elements/11-text-fx/fx-shadow3d/fx-shadow3d.snippet.html",
+    "meta": "elements/11-text-fx/fx-shadow3d/fx-shadow3d.json",
+    "preview": "elements/11-text-fx/fx-shadow3d/fx-shadow3d.preview.png",
+    "css": "elements/11-text-fx/fx-shadow3d/fx-shadow3d.css"
+  },
+  "bytes": {
+    "css": 375,
+    "js": 0
+  },
+  "interactive": false
+}

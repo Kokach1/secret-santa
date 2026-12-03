@@ -1,0 +1,9 @@
+/* ==========================================================================
+   bg-vignette.css — Vignette overlay      (Pixel Xmas Elements · Backgrounds)
+   Darkened corners for depth. Stack above a background, below content.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-bg-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55)); }

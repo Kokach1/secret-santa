@@ -1,0 +1,134 @@
+/* ==========================================================================
+   _shared/x8-base.css — REQUIRED by every element in the Pixel Xmas Elements pack
+   Contains: design tokens (colours, type, spacing, z-index, easing), the two bundled
+   fonts, and the .x8 reset. Put class="x8" on <body> (or on any wrapper) so the
+   elements render correctly. Nothing here styles a component by itself.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("./fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("./fonts/VT323-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  /* ---- Pixel unit: every border, bevel and shadow is a multiple of this ---- */
+  --px: 4px;
+
+  /* ---- Palette: Ink + Night (backgrounds, outlines) ---- */
+  --x8-ink:        #140e2b;
+  --x8-night-950:  #080b24;
+  --x8-night-900:  #0e1442;
+  --x8-night-800:  #171f5c;
+  --x8-night-700:  #243088;
+  --x8-night-600:  #3b4ab5;
+  --x8-night-500:  #5c6fe0;
+
+  /* ---- Palette: Christmas brights ---- */
+  --x8-red:        #e63946;
+  --x8-red-hi:     #ff7b84;
+  --x8-red-lo:     #a31f2e;
+  --x8-green:      #2fb457;
+  --x8-green-hi:   #7be08f;
+  --x8-green-lo:   #1b7a3a;
+  --x8-gold:       #ffd23f;
+  --x8-gold-hi:    #fff1a0;
+  --x8-gold-lo:    #d19a12;
+  --x8-ice:        #a8e6ff;
+  --x8-ice-hi:     #e6f8ff;
+  --x8-ice-lo:     #5fb4e0;
+
+  /* ---- Palette: Neutrals / extras ---- */
+  --x8-white:      #ffffff;
+  --x8-cream:      #fbf5e4;
+  --x8-paper:      #f3e9cf;
+  --x8-paper-lo:   #d9c9a0;
+  --x8-brown:      #9a6232;
+  --x8-brown-lo:   #5d3a1a;
+  --x8-pink:       #ff8fab;
+  --x8-orange:     #ff9f40;
+
+  /* ---- Semantic colours ---- */
+  --x8-ok:    var(--x8-green);
+  --x8-warn:  var(--x8-gold);
+  --x8-err:   var(--x8-red);
+  --x8-info:  var(--x8-ice-lo);
+
+  /* ---- Typography ---- */
+  --x8-font-display: "Press Start 2P", "Courier New", monospace; /* headings, buttons, labels */
+  --x8-font-body:    "VT323", "Courier New", monospace;          /* paragraphs, inputs */
+  --x8-fs-body: 22px;
+  --x8-fs-sm:   18px;
+  --x8-fs-h1:   clamp(18px, 4.2vw, 32px);
+  --x8-fs-h2:   clamp(14px, 3vw, 22px);
+  --x8-fs-h3:   14px;
+  --x8-fs-h4:   11px;
+
+  /* ---- Spacing scale (multiples of --px) ---- */
+  --x8-s1: 4px;
+  --x8-s2: 8px;
+  --x8-s3: 12px;
+  --x8-s4: 16px;
+  --x8-s5: 24px;
+  --x8-s6: 32px;
+  --x8-s7: 48px;
+
+  /* ---- Layers ---- */
+  --x8-z-bg:     -1;
+  --x8-z-nav:    40;
+  --x8-z-dropdown: 60;
+  --x8-z-modal:  100;
+  --x8-z-toast:  200;
+  --x8-z-fx:     300;
+
+  /* ---- Motion: stepped easing is what makes it feel 8-bit ---- */
+  --x8-step-2: steps(2, end);
+  --x8-step-4: steps(4, end);
+  --x8-step-8: steps(8, end);
+  --x8-t-fast: .12s;
+  --x8-t-med:  .3s;
+}
+
+/* ---- .x8 reset / root (from base.css) ---- */
+.x8,
+.x8 *,
+.x8 *::before,
+.x8 *::after { box-sizing: border-box; }
+
+.x8 {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--x8-night-900);
+  color: var(--x8-cream);
+  font: var(--x8-fs-body) / 1.25 var(--x8-font-body);
+  letter-spacing: .4px;
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  overflow-x: hidden;
+}
+
+.x8 img, .x8 canvas { image-rendering: pixelated; }
+.x8 [hidden] { display: none !important; }
+
+.x8 p { margin: 0 0 var(--x8-s3); }
+.x8 :focus-visible {
+  outline: var(--px) dashed var(--x8-gold);
+  outline-offset: var(--px);
+}
+.x8 ::selection { background: var(--x8-gold); color: var(--x8-ink); }
+.x8 * { scrollbar-width: thin; scrollbar-color: var(--x8-red) var(--x8-night-950); }
+.x8 ::-webkit-scrollbar { width: 12px; height: 12px; }
+.x8 ::-webkit-scrollbar-track { background: var(--x8-night-950); }
+.x8 ::-webkit-scrollbar-thumb { background: var(--x8-red); box-shadow: inset -3px -3px 0 var(--x8-red-lo), inset 3px 3px 0 var(--x8-red-hi); }
+@media (prefers-reduced-motion: reduce) {
+  .x8 [class*="x8-mo-"],
+  .x8 [class*="x8-fx-"],
+  .x8 [class*="x8-bg-"] { animation: none !important; }
+}

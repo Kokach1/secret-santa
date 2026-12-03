@@ -8,8 +8,11 @@
     overflow-x: hidden;
     max-width: 100%;
   }
+}
 
-  body {
-    @apply bg-christmas-white text-gray-900 font-sans;
-  }
+/* Mobile-safe spacing for pixel borders & responsive inputs */
+.x8-input,
+.x8-select,
+.x8-textarea {
+  max-width: 100%;
 }

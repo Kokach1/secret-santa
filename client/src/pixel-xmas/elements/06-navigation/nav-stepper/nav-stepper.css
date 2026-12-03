@@ -1,0 +1,50 @@
+/* ==========================================================================
+   nav-stepper.css — Stepper / timeline      (Pixel Xmas Elements · Navigation)
+   Horizontal timeline of steps (.is-done, .is-current). Stacks to 2 columns on phones.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-step__dot {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-stepper {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  gap: var(--x8-s2); margin: 0; padding: 0; list-style: none;
+}
+.x8-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 4px; }
+.x8-step::before {
+  content: ""; position: absolute; top: 18px; right: 50%; width: 100%; height: var(--px);
+  background: repeating-linear-gradient(90deg, var(--x8-night-600) 0 8px, transparent 8px 12px);
+  z-index: 0;
+}
+.x8-step:first-child::before { display: none; }
+.x8-step.is-done::before, .x8-step.is-current::before { background: var(--x8-green); }
+.x8-step__dot {
+  position: relative; z-index: 1; width: 28px; height: 28px; margin: var(--px);
+  --bd: var(--x8-ink);
+  background: var(--x8-night-700);
+  box-shadow: var(--x8-edge), inset 3px 3px 0 var(--x8-night-600);
+}
+.x8-step.is-done .x8-step__dot { background: var(--x8-green); box-shadow: var(--x8-edge), inset 3px 3px 0 var(--x8-green-hi), inset -3px -3px 0 var(--x8-green-lo); }
+.x8-step.is-done .x8-step__dot::after {
+  content: ""; position: absolute; left: 4px; top: 12px; width: 4px; height: 4px; background: #fff;
+  box-shadow: 4px 4px 0 #fff, 8px 0 0 #fff, 12px -4px 0 #fff, 16px -8px 0 #fff;
+}
+.x8-step.is-current .x8-step__dot { background: var(--x8-gold); animation: x8-step-pulse .8s steps(2, end) infinite; box-shadow: var(--x8-edge), inset 3px 3px 0 var(--x8-gold-hi), inset -3px -3px 0 var(--x8-gold-lo); }
+@keyframes x8-step-pulse { 50% { transform: scale(1.15); } }
+.x8-step__label { font: 8px / 1.5 var(--x8-font-display); text-transform: uppercase; }
+.x8-step__date  { font-size: var(--x8-fs-sm); color: var(--x8-ice); opacity: .75; }
+.x8-step.is-done .x8-step__label { color: var(--x8-green-hi); }
+.x8-step.is-current .x8-step__label { color: var(--x8-gold); }
+@media (max-width: 560px) {
+  .x8-stepper { grid-auto-flow: row; grid-template-columns: 1fr 1fr; row-gap: var(--x8-s4); }
+  .x8-step::before { display: none; }
+}

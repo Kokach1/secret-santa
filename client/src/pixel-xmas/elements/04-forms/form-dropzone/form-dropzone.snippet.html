@@ -1,0 +1,23 @@
+<!-- ==========================================================================
+  ELEMENT  : form-dropzone — File dropzone
+  CATEGORY : Forms
+  WHAT     : Drag-and-drop / click file picker. Classes .is-over (dragging) and .is-done (file chosen) are set by a few lines of JS (see snippet).
+  CLASSES  : x8-display x8-dropzone x8-muted x8-sprite x8-sr-only x8-text-sm
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="form-dropzone.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) Before </body>: <script src="form-dropzone.js"></script>
+  ========================================================================== -->
+
+<label class="x8-dropzone"><span class="x8-sprite" data-sprite="gift" data-scale="3"></span><span class="x8-display" style="font-size:10px">Drop a file or click</span><span class="x8-muted x8-text-sm">.xlsx or .csv</span><input type="file" class="x8-sr-only"></label>
+
+<script>
+/* demo wiring (optional) */
+(function (el) {
+  const z = el.querySelector(".x8-dropzone"), f = z.querySelector("input");
+  ["dragenter", "dragover"].forEach((t) => z.addEventListener(t, (e) => { e.preventDefault(); z.classList.add("is-over"); }));
+  ["dragleave", "drop"].forEach((t) => z.addEventListener(t, () => z.classList.remove("is-over")));
+  f.addEventListener("change", () => { if (f.files[0]) { z.classList.add("is-done"); z.querySelector(".x8-display").textContent = f.files[0].name; } });
+})(document);
+</script>

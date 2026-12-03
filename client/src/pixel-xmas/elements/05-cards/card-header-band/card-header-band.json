@@ -1,0 +1,37 @@
+{
+  "id": "card-header-band",
+  "name": "Card with header band",
+  "category": "Cards",
+  "description": "A coloured title strip across the top of a card (default red, --green, --gold, --night).",
+  "classes": "x8-card__head (--green --gold --night)",
+  "cssClasses": [
+    "x8-card",
+    "x8-card__head",
+    "x8-card__head--gold",
+    "x8-card__head--green",
+    "x8-card__head--night",
+    "x8-sprite"
+  ],
+  "html": "<div class=\"x8-card\" style=\"max-width:420px\"><div class=\"x8-card__head x8-card__head--green\"><span class=\"x8-sprite\" data-sprite=\"tree\" data-scale=\"2\"></span> Your gift status</div>Body content goes here.</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/05-cards/card-header-band/card-header-band.html",
+    "snippet": "elements/05-cards/card-header-band/card-header-band.snippet.html",
+    "meta": "elements/05-cards/card-header-band/card-header-band.json",
+    "preview": "elements/05-cards/card-header-band/card-header-band.preview.png",
+    "css": "elements/05-cards/card-header-band/card-header-band.css",
+    "js": "elements/05-cards/card-header-band/card-header-band.js"
+  },
+  "bytes": {
+    "css": 1425,
+    "js": 4360
+  },
+  "interactive": false
+}

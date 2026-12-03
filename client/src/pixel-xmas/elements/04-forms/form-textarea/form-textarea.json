@@ -1,0 +1,33 @@
+{
+  "id": "form-textarea",
+  "name": "Textarea",
+  "category": "Forms",
+  "description": "Native <textarea> restyled with the pixel border and focus state.",
+  "classes": "x8-textarea",
+  "cssClasses": [
+    "x8-field",
+    "x8-field__label",
+    "x8-textarea"
+  ],
+  "html": "<label class=\"x8-field\"><span class=\"x8-field__label\">Wishlist note</span>\n  <textarea class=\"x8-textarea\" placeholder=\"Something small and useful…\"></textarea></label>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/04-forms/form-textarea/form-textarea.html",
+    "snippet": "elements/04-forms/form-textarea/form-textarea.snippet.html",
+    "meta": "elements/04-forms/form-textarea/form-textarea.json",
+    "preview": "elements/04-forms/form-textarea/form-textarea.preview.png",
+    "css": "elements/04-forms/form-textarea/form-textarea.css"
+  },
+  "bytes": {
+    "css": 1021,
+    "js": 0
+  },
+  "interactive": false
+}

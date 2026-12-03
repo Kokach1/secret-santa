@@ -1,0 +1,34 @@
+/* ==========================================================================
+   fb-alerts.css — Alerts      (Pixel Xmas Elements · Feedback)
+   Inline messages: --info, --ok, --warn, --err, each with an optional title.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-alert {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-stack      { display: flex; flex-direction: column; gap: var(--gap, var(--x8-s5)); }
+.x8-stack--sm  { --gap: var(--x8-s3); }
+
+.x8-alert {
+  --bd: var(--x8-ink); --a-bg: var(--x8-night-800); --a-bar: var(--x8-info);
+  display: flex; gap: var(--x8-s3); align-items: flex-start;
+  margin: var(--px); padding: var(--x8-s3) var(--x8-s4);
+  background: var(--a-bg); color: var(--x8-cream);
+  box-shadow: var(--x8-edge), inset 8px 0 0 var(--a-bar);
+  padding-left: calc(var(--x8-s4) + 8px);
+  font-size: var(--x8-fs-body);
+}
+.x8-alert__title { display: block; font: 10px / 1.5 var(--x8-font-display); text-transform: uppercase; margin-bottom: 4px; color: var(--a-bar); }
+.x8-alert--ok   { --a-bar: var(--x8-green-hi); --a-bg: #123a2a; }
+.x8-alert--warn { --a-bar: var(--x8-gold);     --a-bg: #46380f; }
+.x8-alert--err  { --a-bar: var(--x8-red-hi);   --a-bg: #4a1424; }
+.x8-alert--info { --a-bar: var(--x8-ice);      --a-bg: #14305a; }

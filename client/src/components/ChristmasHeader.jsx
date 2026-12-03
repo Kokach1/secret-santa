@@ -1,7 +1,7 @@
-import { Gift, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { useAuth } from '../context/useAuth';
+import PixelSprite from './PixelSprite';
 
 export default function ChristmasHeader({ user }) {
     const navigate = useNavigate();
@@ -13,26 +13,28 @@ export default function ChristmasHeader({ user }) {
     };
 
     return (
-        <header className="bg-christmas-red text-white p-4 shadow-lg sticky top-0 z-40">
-            <div className="max-w-6xl mx-auto flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                    <Gift className="text-christmas-gold w-8 h-8" />
-                    <h1 className="font-christmas text-2xl font-bold tracking-wider">Secret Santa CEK</h1>
+        <header className="x8-navbar">
+            <div className="x8-navbar__inner">
+                <div className="x8-navbar__brand">
+                    <PixelSprite name="gift" scale={2} />
+                    <span>Secret Santa CEK</span>
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <span className="hidden md:inline font-medium">
-                        Welcome, {user?.name || 'Guest'} 🎅
+                <div className="x8-navbar__actions">
+                    <span className="x8-navbar__user x8-hide-sm">
+                        Welcome, {user?.name || 'Guest'}
                     </span>
                     <button
+                        type="button"
                         onClick={handleLogout}
-                        className="p-2 hover:bg-red-800 rounded-full transition"
+                        className="x8-btn x8-btn--sm x8-btn--night"
                         title="Logout"
                     >
-                        <LogOut className="w-5 h-5" />
+                        Logout
                     </button>
                 </div>
             </div>
+            <div className="x8-lights" aria-hidden="true" />
         </header>
     );
 }

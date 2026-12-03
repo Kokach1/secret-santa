@@ -1,0 +1,35 @@
+/* ==========================================================================
+   card-window.css — Retro window      (Pixel Xmas Elements · Cards)
+   Retro-OS title-bar frame for dialogs, terms, or a mini-game.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-window {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-window {
+  margin: var(--px);
+  background: var(--x8-cream); color: var(--x8-ink);
+  --bd: var(--x8-ink);
+  box-shadow: var(--x8-edge), calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--px) rgba(0, 0, 0, .35);
+}
+.x8-window__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--x8-s3);
+  padding: 8px 10px;
+  background: var(--x8-red); color: #fff;
+  font: 10px var(--x8-font-display); text-transform: uppercase;
+  box-shadow: inset 0 calc(var(--px) * -1) 0 var(--x8-red-lo);
+}
+.x8-window__dots { display: flex; gap: 6px; }
+.x8-window__dots i { display: block; width: 12px; height: 12px; background: var(--x8-cream); box-shadow: 0 0 0 2px var(--x8-ink); }
+.x8-window__dots i:nth-child(1) { background: var(--x8-gold); }
+.x8-window__dots i:nth-child(2) { background: var(--x8-green-hi); }
+.x8-window__body { padding: var(--x8-s5); }

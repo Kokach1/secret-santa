@@ -1,0 +1,37 @@
+{
+  "id": "fb-badges",
+  "name": "Badges",
+  "category": "Feedback",
+  "description": "Small status chips: default, --red, --green, --gold, --ice, --ghost, plus a blinking --dot.",
+  "classes": "x8-badge · --red --green --gold --ice --ghost --dot",
+  "cssClasses": [
+    "x8-badge",
+    "x8-badge--dot",
+    "x8-badge--ghost",
+    "x8-badge--gold",
+    "x8-badge--green",
+    "x8-badge--ice",
+    "x8-badge--red"
+  ],
+  "html": "<span class=\"x8-badge\">Default</span><span class=\"x8-badge x8-badge--red\">Pending</span><span class=\"x8-badge x8-badge--green\">Verified</span><span class=\"x8-badge x8-badge--gold\">VIP</span><span class=\"x8-badge x8-badge--ice\">New</span><span class=\"x8-badge x8-badge--ghost\">Ghost</span><span class=\"x8-badge x8-badge--green x8-badge--dot\">Live</span>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/07-feedback/fb-badges/fb-badges.html",
+    "snippet": "elements/07-feedback/fb-badges/fb-badges.snippet.html",
+    "meta": "elements/07-feedback/fb-badges/fb-badges.json",
+    "preview": "elements/07-feedback/fb-badges/fb-badges.preview.png",
+    "css": "elements/07-feedback/fb-badges/fb-badges.css"
+  },
+  "bytes": {
+    "css": 1026,
+    "js": 0
+  },
+  "interactive": false
+}

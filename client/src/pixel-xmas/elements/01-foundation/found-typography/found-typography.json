@@ -1,0 +1,38 @@
+{
+  "id": "found-typography",
+  "name": "Typography",
+  "category": "Foundation",
+  "description": "Two fonts: Press Start 2P for headings, buttons and labels; VT323 for body text and inputs. Heading classes, muted/small text, pixel-underlined link and a keyboard-key style.",
+  "classes": "x8-h1 … x8-h4 · x8-text-sm · x8-muted · x8-link",
+  "cssClasses": [
+    "x8-h1",
+    "x8-h2",
+    "x8-h3",
+    "x8-h4",
+    "x8-kbd",
+    "x8-link",
+    "x8-muted",
+    "x8-text-sm"
+  ],
+  "html": "<h1 class=\"x8-h1\">Heading 1</h1>\n<h2 class=\"x8-h2\">Heading 2</h2>\n<h3 class=\"x8-h3\">Heading 3</h3>\n<h4 class=\"x8-h4\">Heading 4</h4>\n<p>Body text is VT323 at 22px — easy to read, still pixel-perfect.</p>\n<p class=\"x8-text-sm x8-muted\">Small, muted helper text.</p>\n<p><a class=\"x8-link\" href=\"#\">A pixel underlined link</a> · <span class=\"x8-kbd\">ESC</span></p>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/01-foundation/found-typography/found-typography.html",
+    "snippet": "elements/01-foundation/found-typography/found-typography.snippet.html",
+    "meta": "elements/01-foundation/found-typography/found-typography.json",
+    "preview": "elements/01-foundation/found-typography/found-typography.preview.png",
+    "css": "elements/01-foundation/found-typography/found-typography.css"
+  },
+  "bytes": {
+    "css": 896,
+    "js": 0
+  },
+  "interactive": false
+}

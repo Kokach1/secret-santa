@@ -1,0 +1,56 @@
+/* ==========================================================================
+   form-select.css — Select      (Pixel Xmas Elements · Forms)
+   Native <select> restyled, so it stays accessible and mobile-friendly. Custom 4-step pixel arrow.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-select {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-field { display: block; margin: 0 0 var(--x8-s4); }
+.x8-field__label {
+  display: block;
+  margin: 0 0 var(--x8-s2);
+  font: 10px / 1.4 var(--x8-font-display);
+  color: var(--x8-gold);
+  text-transform: uppercase;
+}
+.x8-select {
+  display: block;
+  width: calc(100% - var(--px) * 2);
+  margin: var(--px);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--x8-night-950);
+  color: var(--x8-cream);
+  font: 24px / 1.1 var(--x8-font-body);
+  box-shadow:
+    var(--x8-edge),
+    inset var(--px) var(--px) 0 0 rgba(0, 0, 0, .55);
+  --bd: var(--x8-ice-lo);
+  caret-color: var(--x8-gold);
+  outline: none;
+}
+.x8-select:focus { --bd: var(--x8-gold); background: #0b0f33; }
+.x8-select[disabled] { opacity: .6; cursor: not-allowed; }
+.x8-select {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(var(--x8-gold), var(--x8-gold)), linear-gradient(var(--x8-gold), var(--x8-gold)),
+    linear-gradient(var(--x8-gold), var(--x8-gold)), linear-gradient(var(--x8-gold), var(--x8-gold));
+  background-size: 16px 4px, 12px 4px, 8px 4px, 4px 4px;
+  background-position: right 12px top calc(50% - 6px), right 14px top calc(50% - 2px), right 16px top calc(50% + 2px), right 18px top calc(50% + 6px);
+  background-repeat: no-repeat;
+}
+.x8-select option { background: var(--x8-night-900); color: var(--x8-cream); }

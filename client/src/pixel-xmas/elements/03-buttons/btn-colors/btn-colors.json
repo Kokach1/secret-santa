@@ -1,0 +1,37 @@
+{
+  "id": "btn-colors",
+  "name": "Colours",
+  "category": "Buttons",
+  "description": "Base class + one colour modifier: red (default), green, gold, ice, night, white, ghost. Hover lifts, press sinks 4px.",
+  "classes": "x8-btn · --green --gold --ice --night --white --ghost",
+  "cssClasses": [
+    "x8-btn",
+    "x8-btn--ghost",
+    "x8-btn--gold",
+    "x8-btn--green",
+    "x8-btn--ice",
+    "x8-btn--night",
+    "x8-btn--white"
+  ],
+  "html": "<button class=\"x8-btn\">Red</button>\n<button class=\"x8-btn x8-btn--green\">Green</button>\n<button class=\"x8-btn x8-btn--gold\">Gold</button>\n<button class=\"x8-btn x8-btn--ice\">Ice</button>\n<button class=\"x8-btn x8-btn--night\">Night</button>\n<button class=\"x8-btn x8-btn--white\">White</button>\n<button class=\"x8-btn x8-btn--ghost\">Ghost</button>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/03-buttons/btn-colors/btn-colors.html",
+    "snippet": "elements/03-buttons/btn-colors/btn-colors.snippet.html",
+    "meta": "elements/03-buttons/btn-colors/btn-colors.json",
+    "preview": "elements/03-buttons/btn-colors/btn-colors.preview.png",
+    "css": "elements/03-buttons/btn-colors/btn-colors.css"
+  },
+  "bytes": {
+    "css": 2353,
+    "js": 0
+  },
+  "interactive": false
+}

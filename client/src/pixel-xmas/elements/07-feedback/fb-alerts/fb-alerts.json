@@ -1,0 +1,38 @@
+{
+  "id": "fb-alerts",
+  "name": "Alerts",
+  "category": "Feedback",
+  "description": "Inline messages: --info, --ok, --warn, --err, each with an optional title.",
+  "classes": "x8-alert · --info --ok --warn --err",
+  "cssClasses": [
+    "x8-alert",
+    "x8-alert--err",
+    "x8-alert--info",
+    "x8-alert--ok",
+    "x8-alert--warn",
+    "x8-alert__title",
+    "x8-stack",
+    "x8-stack--sm"
+  ],
+  "html": "<div class=\"x8-stack x8-stack--sm\">\n  <div class=\"x8-alert x8-alert--info\"><div><span class=\"x8-alert__title\">Heads up</span>Pairing happens on Dec 10.</div></div>\n  <div class=\"x8-alert x8-alert--ok\"><div><span class=\"x8-alert__title\">Success</span>You're registered!</div></div>\n  <div class=\"x8-alert x8-alert--warn\"><div><span class=\"x8-alert__title\">Careful</span>Budget is ₹300.</div></div>\n  <div class=\"x8-alert x8-alert--err\"><div><span class=\"x8-alert__title\">Error</span>Please enter a valid email.</div></div>\n</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/07-feedback/fb-alerts/fb-alerts.html",
+    "snippet": "elements/07-feedback/fb-alerts/fb-alerts.snippet.html",
+    "meta": "elements/07-feedback/fb-alerts/fb-alerts.json",
+    "preview": "elements/07-feedback/fb-alerts/fb-alerts.preview.png",
+    "css": "elements/07-feedback/fb-alerts/fb-alerts.css"
+  },
+  "bytes": {
+    "css": 1129,
+    "js": 0
+  },
+  "interactive": false
+}

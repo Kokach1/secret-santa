@@ -1,0 +1,31 @@
+{
+  "id": "nav-footer",
+  "name": "Footer",
+  "category": "Navigation",
+  "description": "Pixel footer strip for version and copyright text.",
+  "classes": "x8-footer",
+  "cssClasses": [
+    "x8-footer"
+  ],
+  "html": "<footer class=\"x8-footer\"><span>v2.7.0</span><span>© iedccekgr</span></footer>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/06-navigation/nav-footer/nav-footer.html",
+    "snippet": "elements/06-navigation/nav-footer/nav-footer.snippet.html",
+    "meta": "elements/06-navigation/nav-footer/nav-footer.json",
+    "preview": "elements/06-navigation/nav-footer/nav-footer.preview.png",
+    "css": "elements/06-navigation/nav-footer/nav-footer.css"
+  },
+  "bytes": {
+    "css": 227,
+    "js": 0
+  },
+  "interactive": false
+}

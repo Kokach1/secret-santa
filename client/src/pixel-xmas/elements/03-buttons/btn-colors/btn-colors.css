@@ -1,0 +1,74 @@
+/* ==========================================================================
+   btn-colors.css — Colours      (Pixel Xmas Elements · Buttons)
+   Base class + one colour modifier: red (default), green, gold, ice, night, white, ghost. Hover lifts, press sinks 4px.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-btn {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x8-btn { transition: none !important; }
+}
+
+.x8-btn {
+  --bg: var(--x8-red);
+  --bg-hi: var(--x8-red-hi);
+  --bg-lo: var(--x8-red-lo);
+  --fg: var(--x8-white);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--x8-s2);
+  margin: var(--px);
+  padding: 14px 18px 16px;
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 12px / 1.2 var(--x8-font-display);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    var(--x8-edge),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--bg-lo),
+    inset var(--px) var(--px) 0 0 var(--bg-hi);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
+}
+.x8-btn:hover  { filter: brightness(1.12); transform: translateY(-2px); }
+.x8-btn:active {
+  transform: translateY(var(--px));
+  filter: none;
+  box-shadow:
+    var(--x8-edge),
+    inset var(--px) var(--px) 0 0 var(--bg-lo);
+}
+.x8-btn--green { --bg: var(--x8-green); --bg-hi: var(--x8-green-hi); --bg-lo: var(--x8-green-lo); }
+.x8-btn--gold  { --bg: var(--x8-gold);  --bg-hi: var(--x8-gold-hi);  --bg-lo: var(--x8-gold-lo); --fg: var(--x8-ink); text-shadow: none; }
+.x8-btn--ice   { --bg: var(--x8-ice);   --bg-hi: var(--x8-ice-hi);   --bg-lo: var(--x8-ice-lo);  --fg: var(--x8-ink); text-shadow: none; }
+.x8-btn--night { --bg: var(--x8-night-700); --bg-hi: var(--x8-night-500); --bg-lo: var(--x8-night-900); }
+.x8-btn--white { --bg: var(--x8-cream); --bg-hi: var(--x8-white); --bg-lo: var(--x8-paper-lo); --fg: var(--x8-ink); text-shadow: none; }
+.x8-btn--ghost {
+  --bg: transparent; --bg-hi: transparent; --bg-lo: transparent;
+  --bd: var(--x8-cream); --fg: var(--x8-cream);
+  box-shadow: var(--x8-edge);
+}
+.x8-btn--ghost:hover { background: rgba(255, 255, 255, .12); }
+.x8-btn--ghost:active { box-shadow: var(--x8-edge); background: rgba(255, 255, 255, .2); }
+.x8-btn[disabled] {
+  --bg: #5a5f80; --bg-hi: #7a80a6; --bg-lo: #3d4060; --fg: #b9bdd6;
+  cursor: not-allowed; filter: none; transform: none; text-shadow: none;
+}

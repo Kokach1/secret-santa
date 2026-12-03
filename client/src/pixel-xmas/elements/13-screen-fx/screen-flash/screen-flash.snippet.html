@@ -1,0 +1,25 @@
+<!-- ==========================================================================
+  ELEMENT  : screen-flash — Screen flash
+  CATEGORY : Screen FX
+  WHAT     : A white full-screen flash for big moments (reveals, wins). X8.flash().
+  CLASSES  : x8-flash
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="screen-flash.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) Before </body>: <script src="_shared/x8-core.js"></script>
+                   <script src="screen-flash.js"></script>
+  ========================================================================== -->
+
+<!-- (this element is created from JavaScript — see the script below) -->
+
+<script>
+/* demo wiring (optional) */
+(function (el) {
+  el.querySelector("#fl-btn").addEventListener("click", () => X8.flash());
+})(document);
+</script>
+
+<!-- JS API:
+     X8.flash();
+-->

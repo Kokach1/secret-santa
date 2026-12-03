@@ -1,0 +1,37 @@
+{
+  "id": "screen-confetti",
+  "name": "Confetti",
+  "category": "Screen FX",
+  "description": "Chunky square confetti on its own canvas layer. X8.confetti(x,y) · .fromEl(el) · .rain(ms).",
+  "classes": "X8.confetti · .fromEl · .rain · x8-confetti",
+  "cssClasses": [
+    "x8-confetti"
+  ],
+  "html": "",
+  "api": [
+    "X8.confetti(x, y, { count: 60 });",
+    "X8.confetti.fromEl(btn);",
+    "X8.confetti.rain(3000);"
+  ],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css",
+      "_shared/x8-core.js"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/13-screen-fx/screen-confetti/screen-confetti.html",
+    "snippet": "elements/13-screen-fx/screen-confetti/screen-confetti.snippet.html",
+    "meta": "elements/13-screen-fx/screen-confetti/screen-confetti.json",
+    "preview": "elements/13-screen-fx/screen-confetti/screen-confetti.preview.png",
+    "css": "elements/13-screen-fx/screen-confetti/screen-confetti.css",
+    "js": "elements/13-screen-fx/screen-confetti/screen-confetti.js"
+  },
+  "bytes": {
+    "css": 146,
+    "js": 3339
+  },
+  "interactive": true
+}

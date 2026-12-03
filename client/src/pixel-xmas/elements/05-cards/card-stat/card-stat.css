@@ -1,0 +1,39 @@
+/* ==========================================================================
+   card-stat.css — Stat tiles      (Pixel Xmas Elements · Cards)
+   Big-number tiles for dashboards.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-stat {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-grid {
+  display: grid;
+  gap: var(--gap, var(--x8-s5));
+  grid-template-columns: repeat(auto-fit, minmax(var(--min, 260px), 1fr));
+}
+.x8-grid--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) {
+  .x8-grid--3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 460px) {
+  .x8-grid--3 { grid-template-columns: 1fr; }
+}
+
+.x8-stat {
+  --bd: var(--x8-ink);
+  margin: var(--px); padding: var(--x8-s4);
+  background: var(--x8-night-800);
+  box-shadow: var(--x8-edge), inset var(--px) var(--px) 0 rgba(255, 255, 255, .1), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 rgba(0, 0, 0, .3);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.x8-stat__value { font: 22px var(--x8-font-display); color: var(--x8-gold); }
+.x8-stat__label { font: 9px / 1.4 var(--x8-font-display); text-transform: uppercase; color: var(--x8-ice); }

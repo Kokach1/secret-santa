@@ -1,0 +1,13 @@
+/* ==========================================================================
+   nav-footer.css — Footer      (Pixel Xmas Elements · Navigation)
+   Pixel footer strip for version and copyright text.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--x8-s3);
+  padding: var(--x8-s4); font: 9px var(--x8-font-display); color: var(--x8-ice); opacity: .8;
+  text-transform: uppercase;
+}

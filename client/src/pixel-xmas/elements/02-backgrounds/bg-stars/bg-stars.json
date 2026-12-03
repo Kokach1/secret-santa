@@ -1,0 +1,31 @@
+{
+  "id": "bg-stars",
+  "name": "Twinkling stars",
+  "category": "Backgrounds",
+  "description": "Two star tiles that swap brightness, pure CSS. Stack over x8-bg-sky or any dark box.",
+  "classes": "x8-bg-stars",
+  "cssClasses": [
+    "x8-bg-stars"
+  ],
+  "html": "<div style=\"position:relative;height:200px;overflow:hidden;background:var(--x8-night-900)\"><div class=\"x8-bg-stars\"></div></div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/02-backgrounds/bg-stars/bg-stars.html",
+    "snippet": "elements/02-backgrounds/bg-stars/bg-stars.snippet.html",
+    "meta": "elements/02-backgrounds/bg-stars/bg-stars.json",
+    "preview": "elements/02-backgrounds/bg-stars/bg-stars.preview.png",
+    "css": "elements/02-backgrounds/bg-stars/bg-stars.css"
+  },
+  "bytes": {
+    "css": 4237,
+    "js": 0
+  },
+  "interactive": false
+}

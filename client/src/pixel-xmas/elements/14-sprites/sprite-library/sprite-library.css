@@ -1,0 +1,21 @@
+/* ==========================================================================
+   sprite-library.css — Sprite library (all 15)      (Pixel Xmas Elements · Sprites)
+   The complete sprite engine with all 15 sprites. Add your own with X8.sprites.maps.mine = ["..rr..", ".rrrr."] (one letter per pixel, palette X8.sprites.PAL).
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-grid {
+  display: grid;
+  gap: var(--gap, var(--x8-s5));
+  grid-template-columns: repeat(auto-fit, minmax(var(--min, 260px), 1fr));
+}
+
+@keyframes x8-mo-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes x8-mo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.x8-sprite { display: inline-block; vertical-align: middle; line-height: 0; image-rendering: pixelated; }
+.x8-sprite img { display: block; image-rendering: pixelated; }
+.x8-sprite--bob { animation: x8-mo-float 1.6s steps(4, end) infinite; }
+.x8-sprite--spin { animation: x8-mo-bounce .8s steps(4, end) infinite; }

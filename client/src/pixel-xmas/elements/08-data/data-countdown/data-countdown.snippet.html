@@ -1,0 +1,23 @@
+<!-- ==========================================================================
+  ELEMENT  : data-countdown — Countdown
+  CATEGORY : Data
+  WHAT     : LCD-style D/H/M/S cells that tick every second. X8.countdown(el, date, onDone) returns {stop}.
+  CLASSES  : x8-countdown x8-countdown__cell x8-countdown__num x8-countdown__unit
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="data-countdown.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) Before </body>: <script src="_shared/x8-core.js"></script>
+                   <script src="data-countdown.js"></script>
+  ========================================================================== -->
+
+<div id="cd-demo"></div>
+
+<script>
+/* demo wiring (optional) */
+(function (el) { X8.countdown(el.querySelector("#cd-demo"), "2026-12-25T00:00:00"); })(document);
+</script>
+
+<!-- JS API:
+     X8.countdown(el, "2026-12-25T00:00:00", () => X8.confetti());
+-->

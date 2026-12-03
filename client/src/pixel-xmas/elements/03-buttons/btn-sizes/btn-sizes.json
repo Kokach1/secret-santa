@@ -1,0 +1,40 @@
+{
+  "id": "btn-sizes",
+  "name": "Sizes",
+  "category": "Buttons",
+  "description": "Small, default, large, square icon button and a full-width block button for forms and mobile CTAs.",
+  "classes": "x8-btn--sm · --lg · --block · --icon",
+  "cssClasses": [
+    "x8-btn",
+    "x8-btn--block",
+    "x8-btn--gold",
+    "x8-btn--green",
+    "x8-btn--icon",
+    "x8-btn--lg",
+    "x8-btn--sm",
+    "x8-row",
+    "x8-sprite"
+  ],
+  "html": "<div class=\"x8-row\">\n  <button class=\"x8-btn x8-btn--sm\">Small</button>\n  <button class=\"x8-btn\">Default</button>\n  <button class=\"x8-btn x8-btn--lg\">Large</button>\n  <button class=\"x8-btn x8-btn--icon x8-btn--gold\" aria-label=\"Star\"><span class=\"x8-sprite\" data-sprite=\"star\" data-scale=\"2\"></span></button>\n</div>\n<button class=\"x8-btn x8-btn--green x8-btn--block\">Block button</button>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/03-buttons/btn-sizes/btn-sizes.html",
+    "snippet": "elements/03-buttons/btn-sizes/btn-sizes.snippet.html",
+    "meta": "elements/03-buttons/btn-sizes/btn-sizes.json",
+    "preview": "elements/03-buttons/btn-sizes/btn-sizes.preview.png",
+    "css": "elements/03-buttons/btn-sizes/btn-sizes.css",
+    "js": "elements/03-buttons/btn-sizes/btn-sizes.js"
+  },
+  "bytes": {
+    "css": 2282,
+    "js": 4145
+  },
+  "interactive": false
+}

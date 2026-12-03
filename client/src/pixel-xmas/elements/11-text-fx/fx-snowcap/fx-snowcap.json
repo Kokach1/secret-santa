@@ -1,0 +1,32 @@
+{
+  "id": "fx-snowcap",
+  "name": "Snow-capped text",
+  "category": "Text FX",
+  "description": "White snow icing on top of every letter.",
+  "classes": "x8-fx-snowcap",
+  "cssClasses": [
+    "x8-fx-snowcap",
+    "x8-h2"
+  ],
+  "html": "<span class=\"x8-h2 x8-fx-snowcap\">Snow-capped</span>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/11-text-fx/fx-snowcap/fx-snowcap.html",
+    "snippet": "elements/11-text-fx/fx-snowcap/fx-snowcap.snippet.html",
+    "meta": "elements/11-text-fx/fx-snowcap/fx-snowcap.json",
+    "preview": "elements/11-text-fx/fx-snowcap/fx-snowcap.preview.png",
+    "css": "elements/11-text-fx/fx-snowcap/fx-snowcap.css"
+  },
+  "bytes": {
+    "css": 479,
+    "js": 0
+  },
+  "interactive": false
+}

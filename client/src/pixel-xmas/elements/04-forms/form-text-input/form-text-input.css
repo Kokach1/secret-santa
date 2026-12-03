@@ -1,0 +1,49 @@
+/* ==========================================================================
+   form-text-input.css — Text input      (Pixel Xmas Elements · Forms)
+   Label, control, hint and error live in an x8-field. Add .is-error / .is-ok to the input for state.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-input {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-field { display: block; margin: 0 0 var(--x8-s4); }
+.x8-field__label {
+  display: block;
+  margin: 0 0 var(--x8-s2);
+  font: 10px / 1.4 var(--x8-font-display);
+  color: var(--x8-gold);
+  text-transform: uppercase;
+}
+.x8-field__hint  { display: block; margin-top: var(--x8-s1); font-size: var(--x8-fs-sm); color: var(--x8-ice); opacity: .8; }
+.x8-field__error { display: block; margin-top: var(--x8-s1); font-size: var(--x8-fs-sm); color: var(--x8-red-hi); }
+.x8-input {
+  display: block;
+  width: calc(100% - var(--px) * 2);
+  margin: var(--px);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--x8-night-950);
+  color: var(--x8-cream);
+  font: 24px / 1.1 var(--x8-font-body);
+  box-shadow:
+    var(--x8-edge),
+    inset var(--px) var(--px) 0 0 rgba(0, 0, 0, .55);
+  --bd: var(--x8-ice-lo);
+  caret-color: var(--x8-gold);
+  outline: none;
+}
+.x8-input::placeholder { color: var(--x8-night-500); opacity: 1; }
+.x8-input:focus { --bd: var(--x8-gold); background: #0b0f33; }
+.x8-input.is-error { --bd: var(--x8-red); }
+.x8-input.is-ok    { --bd: var(--x8-green); }
+.x8-input[disabled], .x8-input[readonly] { opacity: .6; cursor: not-allowed; }

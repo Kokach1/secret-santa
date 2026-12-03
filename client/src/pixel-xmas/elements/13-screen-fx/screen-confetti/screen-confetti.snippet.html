@@ -1,0 +1,28 @@
+<!-- ==========================================================================
+  ELEMENT  : screen-confetti — Confetti
+  CATEGORY : Screen FX
+  WHAT     : Chunky square confetti on its own canvas layer. X8.confetti(x,y) · .fromEl(el) · .rain(ms).
+  CLASSES  : x8-confetti
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="screen-confetti.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) Before </body>: <script src="_shared/x8-core.js"></script>
+                   <script src="screen-confetti.js"></script>
+  ========================================================================== -->
+
+<!-- (this element is created from JavaScript — see the script below) -->
+
+<script>
+/* demo wiring (optional) */
+(function (el) {
+  el.querySelector("#cf-btn").addEventListener("click", (e) => X8.confetti.fromEl(e.currentTarget));
+  el.querySelector("#cf-rain").addEventListener("click", () => X8.confetti.rain(3000));
+})(document);
+</script>
+
+<!-- JS API:
+     X8.confetti(x, y, { count: 60 });
+     X8.confetti.fromEl(btn);
+     X8.confetti.rain(3000);
+-->

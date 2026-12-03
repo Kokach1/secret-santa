@@ -1,0 +1,38 @@
+{
+  "id": "data-countdown",
+  "name": "Countdown",
+  "category": "Data",
+  "description": "LCD-style D/H/M/S cells that tick every second. X8.countdown(el, date, onDone) returns {stop}.",
+  "classes": "x8-countdown · X8.countdown(el, date)",
+  "cssClasses": [
+    "x8-countdown",
+    "x8-countdown__cell",
+    "x8-countdown__num",
+    "x8-countdown__unit"
+  ],
+  "html": "<div id=\"cd-demo\"></div>",
+  "api": [
+    "X8.countdown(el, \"2026-12-25T00:00:00\", () => X8.confetti());"
+  ],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css",
+      "_shared/x8-core.js"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/08-data/data-countdown/data-countdown.html",
+    "snippet": "elements/08-data/data-countdown/data-countdown.snippet.html",
+    "meta": "elements/08-data/data-countdown/data-countdown.json",
+    "preview": "elements/08-data/data-countdown/data-countdown.preview.png",
+    "css": "elements/08-data/data-countdown/data-countdown.css",
+    "js": "elements/08-data/data-countdown/data-countdown.js"
+  },
+  "bytes": {
+    "css": 921,
+    "js": 1199
+  },
+  "interactive": true
+}

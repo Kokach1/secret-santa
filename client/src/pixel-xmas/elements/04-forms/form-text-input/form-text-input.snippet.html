@@ -1,0 +1,26 @@
+<!-- ==========================================================================
+  ELEMENT  : form-text-input — Text input
+  CATEGORY : Forms
+  WHAT     : Label, control, hint and error live in an x8-field. Add .is-error / .is-ok to the input for state.
+  CLASSES  : x8-field x8-field__error x8-field__hint x8-field__label x8-input
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="form-text-input.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) No script needed.
+  ========================================================================== -->
+
+<label class="x8-field">
+  <span class="x8-field__label">Email address</span>
+  <input class="x8-input" type="email" placeholder="you@gmail.com">
+  <span class="x8-field__hint">We'll never share it.</span>
+</label>
+<label class="x8-field">
+  <span class="x8-field__label">Roll number</span>
+  <input class="x8-input is-error" value="12-AB">
+  <span class="x8-field__error">That roll number looks wrong.</span>
+</label>
+<label class="x8-field">
+  <span class="x8-field__label">Verified</span>
+  <input class="x8-input is-ok" value="elf@northpole.org">
+</label>

@@ -1,16 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import API_URL from '../config';
-import { Gift, Clock, CheckCircle } from 'lucide-react';
 import ChristmasHeader from '../components/ChristmasHeader';
-import SnowAnimation from '../components/SnowAnimation';
 import TicTacToe from '../components/TicTacToe';
 import SiteFooter from '../components/SiteFooter';
+import PixelSprite from '../components/PixelSprite';
 
 export default function StudentDashboard() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [reveal, setReveal] = useState(false);
-    const [timeLeft, setTimeLeft] = useState('');
+    const countdownRef = useRef(null);
 
     const fetchMe = async (isBackground = false) => {
         try {
@@ -22,17 +21,6 @@ export default function StudentDashboard() {
             const data = await res.json();
             if (res.ok) {
                 setUser(() => ({ ...data.user, santa_progress: data.santa_progress, settings: data.settings }));
-                if (data.settings?.event_date) {
-                    const diff = new Date(data.settings.event_date) - new Date();
-                    if (diff > 0) {
-                        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                        const minutes = Math.floor((diff / 1000 / 60) % 60);
-                        setTimeLeft(`${days}d ${hours}h ${minutes}m`);
-                    } else {
-                        setTimeLeft('The Event has Started! 🎄');
-                    }
-                }
             }
         } catch (err) {
             console.error(err);
@@ -54,6 +42,15 @@ export default function StudentDashboard() {
         };
     }, []);
 
+    useEffect(() => {
+        const el = countdownRef.current;
+        const eventDate = user?.settings?.event_date;
+        if (!el || !eventDate || !window.X8?.countdown) return undefined;
+
+        const ctrl = window.X8.countdown(el, eventDate);
+        return () => ctrl?.stop?.();
+    }, [user?.settings?.event_date]);
+
     const updateProgress = async (stage) => {
         try {
             const token = localStorage.getItem('token');
@@ -72,54 +69,63 @@ export default function StudentDashboard() {
         }
     };
 
+    const handleReveal = (e) => {
+        setReveal(true);
+        window.X8?.flash?.();
+        window.X8?.confetti?.fromEl?.(e.currentTarget);
+    };
+
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-christmas-white p-10 text-center">
-                Loading your presents... 🎁
+            <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-10 text-center">
+                <span className="x8-ld-gift"><i className="x8-ld-gift__lid" /><i className="x8-ld-gift__box" /></span>
+                <span className="x8-h4">Loading your presents...</span>
             </div>
         );
     }
 
-    const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'TBA';
+    const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'TBA';
 
     return (
-        <div className="min-h-screen flex flex-col justify-between bg-christmas-white overflow-x-hidden">
-            <SnowAnimation />
+        <div className="min-h-screen flex flex-col justify-between">
             <ChristmasHeader user={user} />
 
-            <main className="flex-1 w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
+            <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-6 space-y-6">
                 {/* Countdown Timer */}
                 {user?.settings?.event_date && (
-                    <div className="bg-gradient-to-r from-red-600 to-red-700 text-white p-5 sm:p-6 rounded-2xl shadow-lg text-center">
-                        <h2 className="text-lg sm:text-xl font-christmas opacity-90 mb-1">Time until Exchange Event</h2>
-                        <div className="text-3xl sm:text-5xl font-bold tracking-wider">{timeLeft}</div>
-                        <p className="text-xs sm:text-sm mt-2 opacity-80">{formatDate(user.settings.event_date)}</p>
+                    <div className="x8-card x8-card--red text-center space-y-4">
+                        <h2 className="x8-h3">Time Until Gift Exchange</h2>
+                        <div className="flex justify-center">
+                            <div ref={countdownRef} />
+                        </div>
                     </div>
                 )}
 
-                {/* Timeline */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm text-gray-500 bg-white p-4 rounded-xl shadow-sm">
-                    {[
-                        { label: 'Register', date: user?.settings?.registration_deadline, done: true },
-                        { label: 'Pairing', date: user?.settings?.pairing_date, done: user?.settings?.pairing_done },
-                        { label: 'Gift Ready', date: user?.settings?.gift_ready_deadline, done: user?.santa_progress?.gift_ready },
-                        { label: 'The Event', date: user?.settings?.event_date, done: false }
-                    ].map((step, i) => (
-                        <div key={i} className={`flex flex-col items-center text-center ${step.done ? 'text-green-600' : ''}`}>
-                            <div className={`w-3 h-3 rounded-full mb-1.5 ${step.done ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                            <span className="font-bold">{step.label}</span>
-                            <span className="text-[10px]">{formatDate(step.date)}</span>
-                        </div>
-                    ))}
+                {/* Timeline Stepper */}
+                <div className="x8-card py-5 px-3 sm:px-6">
+                    <ol className="x8-stepper">
+                        {[
+                            { label: 'Register', date: user?.settings?.registration_deadline, done: true, current: false },
+                            { label: 'Pairing', date: user?.settings?.pairing_date, done: Boolean(user?.paired_to), current: !user?.paired_to },
+                            { label: 'Gift Ready', date: user?.settings?.gift_ready_deadline, done: Boolean(user?.progress?.gift_ready), current: Boolean(user?.paired_to && !user?.progress?.gift_ready) },
+                            { label: 'Event', date: user?.settings?.event_date, done: Boolean(user?.progress?.gift_received), current: false }
+                        ].map((step, i) => (
+                            <li key={i} className={`x8-step ${step.done ? 'is-done' : step.current ? 'is-current' : ''}`}>
+                                <span className="x8-step__dot" />
+                                <span className="x8-step__label">{step.label}</span>
+                                <span className="x8-step__date">{formatDate(step.date)}</span>
+                            </li>
+                        ))}
+                    </ol>
                 </div>
 
-                {/* Verification Status */}
+                {/* Pending Approval Alert */}
                 {!user?.approved && (
-                    <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r shadow-sm">
-                        <p className="text-sm text-yellow-700">
-                            Your account is currently <b>pending approval</b> by the Admin.
-                            You will be included in the pairing once approved.
-                        </p>
+                    <div className="x8-alert x8-alert--warn">
+                        <div>
+                            <span className="x8-alert__title">Pending Approval</span>
+                            Your account is currently waiting for Admin approval.
+                        </div>
                     </div>
                 )}
 
@@ -130,109 +136,110 @@ export default function StudentDashboard() {
 
                 {/* Pairing Result Card */}
                 {user?.paired_to && (
-                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-christmas-gold">
-                        <div className="bg-christmas-green p-5 sm:p-6 text-center text-white">
-                            <h2 className="text-2xl sm:text-3xl font-christmas font-bold">Your Secret Child Is...</h2>
-                            <p className="text-sm opacity-80">You have been chosen to gift someone special!</p>
+                    <div className="x8-card x8-card--gift x8-card--paper text-center space-y-4">
+                        <span className="x8-ribbon">Secret Child</span>
+
+                        <div className="flex justify-center pt-1">
+                            <PixelSprite name="gift" scale={3} />
                         </div>
 
-                        <div className="p-6 sm:p-8 text-center">
-                            {!reveal ? (
+                        <h2 className="x8-h2" style={{ color: 'var(--x8-red-lo)' }}>
+                            Your Secret Child Is...
+                        </h2>
+
+                        {!reveal ? (
+                            <div className="py-3">
                                 <button
-                                    onClick={() => setReveal(true)}
-                                    className="bg-christmas-red text-white py-4 px-8 rounded-full text-lg sm:text-xl font-bold shadow-lg animate-pulse hover:bg-red-800 transition"
+                                    type="button"
+                                    onClick={handleReveal}
+                                    className="x8-btn x8-btn--gold x8-btn--lg x8-btn--glow"
                                 >
-                                    Tap to Reveal 🎁
+                                    Tap to Reveal
                                 </button>
-                            ) : (
-                                <div className="animate-fade-in space-y-2">
-                                    <div className="text-lg sm:text-xl text-gray-500 font-medium">Ho Ho Ho! It&apos;s</div>
-                                    <h3 className="text-3xl sm:text-4xl font-bold text-christmas-red break-words">{user.paired_to.name}</h3>
-                                    <div className="inline-block bg-gray-100 rounded-lg px-4 py-2 mt-4 text-left space-y-1 text-sm">
-                                        <p>📚 Dept/Sem: <b>{user.paired_to.department} - {user.paired_to.semester}</b></p>
-                                        <p>📱 Mobile: <b>{user.paired_to.mobile || 'N/A'}</b></p>
-                                    </div>
+                            </div>
+                        ) : (
+                            <div className="space-y-4 py-2">
+                                <div className="x8-h1" style={{ color: 'var(--x8-red)' }}>
+                                    {user.paired_to.name}
                                 </div>
-                            )}
-                        </div>
+                                <div className="x8-px inline-block text-left p-4 space-y-1" style={{ '--bd': 'var(--x8-ink)', background: 'var(--x8-night-800)', color: 'var(--x8-cream)' }}>
+                                    <div>Dept/Sem: <strong style={{ color: 'var(--x8-gold)' }}>{user.paired_to.department} - {user.paired_to.semester}</strong></div>
+                                    <div>Mobile: <strong style={{ color: 'var(--x8-gold)' }}>{user.paired_to.mobile || 'N/A'}</strong></div>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 
-                {/* Progress Tracker */}
+                {/* Progress Trackers */}
                 {user?.paired_to && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-md">
-                            <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-                                <Clock className="text-christmas-red" /> Your Gift Status
-                            </h3>
-                            <div className="space-y-4">
+                        <div className="x8-card">
+                            <div className="x8-card__head x8-card__head--green">
+                                <PixelSprite name="tree" scale={2} />
+                                <span>Your Gift Status</span>
+                            </div>
+
+                            <div className="space-y-3">
                                 {['gift_ready', 'gift_delivered'].map((stage) => {
                                     const labels = {
-                                        gift_ready: 'Gift Purchased 🛍️',
-                                        gift_delivered: 'Gift Delivered 🚚',
+                                        gift_ready: 'Gift Purchased',
+                                        gift_delivered: 'Gift Delivered',
                                     };
-                                    const isActive = user.progress[stage];
-                                    const isDisabled = stage === 'gift_delivered' && !user.progress['gift_ready'];
+                                    const isActive = Boolean(user.progress?.[stage]);
+                                    const isDisabled = stage === 'gift_delivered' && !user.progress?.gift_ready;
 
                                     return (
                                         <button
                                             key={stage}
+                                            type="button"
                                             onClick={() => !isDisabled && updateProgress(stage)}
                                             disabled={isDisabled}
-                                            className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all ${isActive
-                                                ? 'border-green-500 bg-green-50 text-green-700'
-                                                : isDisabled
-                                                    ? 'border-gray-100 text-gray-300 cursor-not-allowed'
-                                                    : 'border-gray-200 text-gray-400 hover:border-gray-300'
-                                                }`}
+                                            className={`x8-btn x8-btn--block flex justify-between items-center ${isActive ? 'x8-btn--green' : 'x8-btn--night'}`}
                                         >
-                                            <span className="font-bold text-sm sm:text-base">{labels[stage]}</span>
-                                            <CheckCircle className={`w-6 h-6 shrink-0 ${isActive ? 'fill-green-500 text-white' : ''}`} />
+                                            <span>{labels[stage]}</span>
+                                            <span>{isActive ? 'DONE' : 'TODO'}</span>
                                         </button>
                                     );
                                 })}
                             </div>
                         </div>
 
-                        <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-md border-t-4 border-christmas-gold">
-                            <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-                                <Gift className="text-christmas-gold" /> Incoming Gift Status
-                            </h3>
+                        <div className="x8-card">
+                            <div className="x8-card__head x8-card__head--gold">
+                                <PixelSprite name="bell" scale={2} />
+                                <span>Incoming Gift Status</span>
+                            </div>
+
                             {user.santa_progress ? (
-                                <div className="space-y-6">
-                                    <div className={`flex items-center gap-4 ${user.santa_progress.gift_ready ? 'text-green-600' : 'text-gray-300'}`}>
-                                        <div className={`p-2 rounded-full ${user.santa_progress.gift_ready ? 'bg-green-100' : 'bg-gray-100'}`}>
-                                            <CheckCircle className="w-6 h-6" />
-                                        </div>
-                                        <div>
-                                            <p className="font-bold">Santa has bought your gift! 🛍️</p>
-                                            <p className="text-sm">{user.santa_progress.gift_ready ? 'Get excited!' : 'Not yet...'}</p>
-                                        </div>
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span>Santa bought your gift</span>
+                                        <span className={`x8-badge ${user.santa_progress.gift_ready ? 'x8-badge--green' : 'x8-badge--ghost'}`}>
+                                            {user.santa_progress.gift_ready ? 'Ready' : 'Waiting'}
+                                        </span>
                                     </div>
-                                    <div className={`flex items-center gap-4 ${user.santa_progress.gift_delivered ? 'text-green-600' : 'text-gray-300'}`}>
-                                        <div className={`p-2 rounded-full ${user.santa_progress.gift_delivered ? 'bg-green-100' : 'bg-gray-100'}`}>
-                                            <CheckCircle className="w-6 h-6" />
-                                        </div>
-                                        <div>
-                                            <p className="font-bold">Santa has delivered your gift! 🚚</p>
-                                            <p className="text-sm">{user.santa_progress.gift_delivered ? 'Check the collection point!' : 'Waiting...'}</p>
-                                        </div>
+
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span>Santa delivered your gift</span>
+                                        <span className={`x8-badge ${user.santa_progress.gift_delivered ? 'x8-badge--green' : 'x8-badge--ghost'}`}>
+                                            {user.santa_progress.gift_delivered ? 'Delivered' : 'Waiting'}
+                                        </span>
                                     </div>
 
                                     {user.santa_progress.gift_delivered && (
                                         <button
+                                            type="button"
                                             onClick={() => updateProgress('gift_received')}
-                                            className={`w-full mt-4 p-3 rounded-lg font-bold border-2 transition ${user.progress.gift_received
-                                                ? 'bg-christmas-green text-white border-christmas-green'
-                                                : 'border-christmas-green text-christmas-green hover:bg-green-50'}`}
+                                            className={`x8-btn x8-btn--block ${user.progress?.gift_received ? 'x8-btn--green' : 'x8-btn--gold'}`}
                                         >
-                                            {user.progress.gift_received ? 'Received Confirmed! 🎁' : 'Confirm I Received It'}
+                                            {user.progress?.gift_received ? 'Received Confirmed!' : 'Confirm I Received It'}
                                         </button>
                                     )}
                                 </div>
                             ) : (
-                                <div className="text-center text-gray-400 py-8">
-                                    Waiting for Santa to start... 🎅
+                                <div className="text-center x8-muted py-6">
+                                    Waiting for Santa to start...
                                 </div>
                             )}
                         </div>

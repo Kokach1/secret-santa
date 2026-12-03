@@ -1,0 +1,30 @@
+/* ==========================================================================
+   ld-gift.css — Gift box      (Pixel Xmas Elements · Loaders)
+   The lid hops open while the box waits.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-ld-gift { position: relative; display: inline-block; width: 48px; height: 52px; margin: 8px; vertical-align: middle; }
+.x8-ld-gift__box, .x8-ld-gift__lid { position: absolute; display: block; left: 0; width: 100%; }
+.x8-ld-gift__box {
+  bottom: 0; height: 30px;
+  background: linear-gradient(var(--x8-gold), var(--x8-gold)) 50% 0 / 8px 100% no-repeat, var(--x8-red);
+  box-shadow: 0 0 0 var(--px) var(--x8-ink), inset -4px 0 0 var(--x8-red-lo);
+}
+.x8-ld-gift__lid {
+  bottom: 30px; height: 12px; left: -4px; width: calc(100% + 8px);
+  background: linear-gradient(var(--x8-gold), var(--x8-gold)) 50% 0 / 8px 100% no-repeat, var(--x8-red-hi);
+  box-shadow: 0 0 0 var(--px) var(--x8-ink);
+  animation: x8-gift-lid 1.4s steps(4, end) infinite;
+}
+.x8-ld-gift__lid::before, .x8-ld-gift__lid::after {
+  content: ""; position: absolute; top: -12px; width: 12px; height: 12px;
+  background: var(--x8-gold); box-shadow: 0 0 0 4px var(--x8-ink);
+}
+.x8-ld-gift__lid::before { left: calc(50% - 16px); }
+.x8-ld-gift__lid::after  { left: calc(50% + 4px); }
+.x8-ld-gift__box { animation: x8-gift-box 1.4s steps(2, end) infinite; }
+@keyframes x8-gift-lid { 0%, 40%, 100% { transform: translateY(0); } 55%, 80% { transform: translateY(-14px); } }
+@keyframes x8-gift-box { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0); } }

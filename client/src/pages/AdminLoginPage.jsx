@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Lock, ArrowRight, ShieldCheck, KeyRound, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import API_URL from '../config';
 import SiteFooter from '../components/SiteFooter';
+import PixelSprite from '../components/PixelSprite';
 import { encryptAdminCredentials } from '../utils/adminCrypto';
 
 export default function AdminLoginPage() {
@@ -49,66 +49,69 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col justify-between bg-gray-900">
-            <div className="flex-1 flex items-center justify-center px-4">
-                <div className="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-sm w-full border-t-4 border-christmas-gold">
-                    <div className="flex justify-center mb-4">
-                        <div className="p-3 bg-gray-100 rounded-full">
-                            <Lock className="w-8 h-8 text-gray-700" />
-                        </div>
-                    </div>
-                    <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">Admin Portal</h2>
-                    <div className="flex items-center justify-center gap-1.5 text-xs text-green-700 font-medium mb-6">
-                        <ShieldCheck className="w-4 h-4" /> RSA-OAEP Encrypted PIN
+        <div className="min-h-screen flex flex-col justify-between">
+            <main className="flex-1 flex items-center justify-center px-4 py-6">
+                <div className="x8-card max-w-sm w-full">
+                    <div className="x8-card__head x8-card__head--gold">
+                        <PixelSprite name="star" scale={2} />
+                        <span>Admin Portal</span>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-600 mb-1 flex items-center gap-1.5">
-                                <Mail className="w-4 h-4" /> Admin Email
-                            </label>
+                    <div className="mb-5 text-center">
+                        <span className="x8-badge x8-badge--green">RSA-OAEP Encrypted PIN</span>
+                    </div>
+
+                    <form onSubmit={handleSubmit}>
+                        <label className="x8-field" htmlFor="admin-email">
+                            <span className="x8-field__label">Admin Email</span>
                             <input
+                                id="admin-email"
                                 type="email"
                                 required
                                 autoComplete="username"
                                 placeholder="admin@gmail.com"
-                                className="w-full border px-3 py-2.5 rounded-lg focus:ring-2 focus:ring-christmas-gold outline-none"
+                                className="x8-input"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
-                        </div>
+                        </label>
 
-                        <div>
-                            <label className="block text-sm font-medium text-gray-600 mb-1 flex items-center gap-1.5">
-                                <KeyRound className="w-4 h-4" /> Admin PIN
-                            </label>
+                        <label className="x8-field" htmlFor="admin-pin">
+                            <span className="x8-field__label">Admin PIN</span>
                             <input
+                                id="admin-pin"
                                 type="password"
                                 required
                                 placeholder="••••••••"
-                                className="w-full border px-3 py-2.5 rounded-lg focus:ring-2 focus:ring-christmas-gold outline-none font-mono"
+                                className="x8-input"
                                 value={pin}
                                 onChange={(e) => setPin(e.target.value)}
                             />
-                        </div>
+                        </label>
 
-                        {error && <div className="text-red-600 text-sm text-center bg-red-50 p-2 rounded-lg">{error}</div>}
+                        {error && (
+                            <div className="x8-alert x8-alert--err mb-4">
+                                <div>{error}</div>
+                            </div>
+                        )}
 
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-gray-800 text-white py-2.5 rounded-lg font-bold hover:bg-gray-900 transition flex justify-center items-center gap-2 disabled:opacity-60"
+                            className="x8-btn x8-btn--gold x8-btn--block"
                         >
-                            {loading ? 'Decrypting & Verifying...' : <>Unlock Admin <ArrowRight className="w-4 h-4" /></>}
+                            {loading ? 'Unlocking...' : 'Unlock Admin'}
                         </button>
                     </form>
 
-                    <div className="mt-6 text-center text-sm">
-                        <a href="/login" className="text-gray-400 hover:text-gray-600">Back to Student Login</a>
+                    <div className="mt-5 text-center">
+                        <a href="/login" className="x8-link x8-text-sm">
+                            Back to Student Login
+                        </a>
                     </div>
                 </div>
-            </div>
-            <SiteFooter dark />
+            </main>
+            <SiteFooter />
         </div>
     );
 }

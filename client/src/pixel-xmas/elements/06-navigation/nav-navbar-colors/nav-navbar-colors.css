@@ -1,0 +1,30 @@
+/* ==========================================================================
+   nav-navbar-colors.css — Navbar colours      (Pixel Xmas Elements · Navigation)
+   Navbar colour variants: default red, --green, --night.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-navbar {
+  position: sticky; top: 0; z-index: var(--x8-z-nav);
+  padding: var(--x8-s3) 0 calc(var(--x8-s3) + var(--px));
+  background: var(--x8-red);
+  color: #fff;
+  box-shadow:
+    inset 0 calc(var(--px) * -1) 0 var(--x8-red-lo),
+    inset 0 var(--px) 0 var(--x8-red-hi),
+    0 var(--px) 0 var(--x8-ink);
+}
+.x8-navbar--green { background: var(--x8-green-lo); box-shadow: inset 0 calc(var(--px) * -1) 0 #11502a, inset 0 var(--px) 0 var(--x8-green), 0 var(--px) 0 var(--x8-ink); }
+.x8-navbar--night { background: var(--x8-night-800); box-shadow: inset 0 calc(var(--px) * -1) 0 var(--x8-night-950), inset 0 var(--px) 0 var(--x8-night-600), 0 var(--px) 0 var(--x8-ink); }
+.x8-navbar__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--x8-s4);
+  max-width: 1100px; margin: 0 auto; padding: 0 var(--x8-s4);
+}
+.x8-navbar__brand {
+  display: flex; align-items: center; gap: var(--x8-s3);
+  font: 14px / 1.2 var(--x8-font-display); text-transform: uppercase;
+  color: #fff; text-shadow: 3px 3px 0 rgba(0, 0, 0, .35); text-decoration: none;
+}
+@media (max-width: 560px) { .x8-navbar__brand { font-size: 10px; } }

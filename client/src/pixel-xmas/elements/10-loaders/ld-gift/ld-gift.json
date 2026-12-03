@@ -1,0 +1,33 @@
+{
+  "id": "ld-gift",
+  "name": "Gift box",
+  "category": "Loaders",
+  "description": "The lid hops open while the box waits.",
+  "classes": "x8-ld-gift",
+  "cssClasses": [
+    "x8-ld-gift",
+    "x8-ld-gift__box",
+    "x8-ld-gift__lid"
+  ],
+  "html": "<span class=\"x8-ld-gift\"><i class=\"x8-ld-gift__lid\"></i><i class=\"x8-ld-gift__box\"></i></span>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/10-loaders/ld-gift/ld-gift.html",
+    "snippet": "elements/10-loaders/ld-gift/ld-gift.snippet.html",
+    "meta": "elements/10-loaders/ld-gift/ld-gift.json",
+    "preview": "elements/10-loaders/ld-gift/ld-gift.preview.png",
+    "css": "elements/10-loaders/ld-gift/ld-gift.css"
+  },
+  "bytes": {
+    "css": 1333,
+    "js": 0
+  },
+  "interactive": false
+}

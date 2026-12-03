@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { RotateCcw, Gamepad2 } from 'lucide-react';
+import PixelSprite from './PixelSprite';
 
 const WIN_LINES = [
     [0, 1, 2],
@@ -44,24 +44,20 @@ function chooseElfsMove(board, friendlyMode) {
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    // 1. Win if possible
     for (const idx of empty) {
         const copy = [...board];
         copy[idx] = 'O';
         if (checkWinner(copy)?.winner === 'O') return idx;
     }
 
-    // 2. Block player win
     for (const idx of empty) {
         const copy = [...board];
         copy[idx] = 'X';
         if (checkWinner(copy)?.winner === 'X') return idx;
     }
 
-    // 3. Take center
     if (!board[4]) return 4;
 
-    // 4. Take a corner
     const corners = [0, 2, 6, 8].filter((i) => !board[i]);
     if (corners.length > 0) {
         return corners[Math.floor(Math.random() * corners.length)];
@@ -117,6 +113,7 @@ export default function TicTacToe() {
         if (nextResult?.winner === 'X') {
             setScores((s) => ({ ...s, player: s.player + 1 }));
             setGamesSinceUserWin(0);
+            window.X8?.confetti?.rain?.(1200);
         } else if (nextResult?.winner === 'draw') {
             setScores((s) => ({ ...s, draws: s.draws + 1 }));
             setGamesSinceUserWin((g) => g + 1);
@@ -131,69 +128,79 @@ export default function TicTacToe() {
     };
 
     let statusText = isPlayerTurn ? 'Your Turn (X)' : 'Elfs are thinking...';
-    if (result?.winner === 'X') statusText = 'You Won! 🎉';
-    else if (result?.winner === 'O') statusText = 'Elfs Won! 🧝';
+    if (result?.winner === 'X') statusText = 'You Won!';
+    else if (result?.winner === 'O') statusText = 'Elfs Won!';
     else if (result?.winner === 'draw') statusText = "It's a Draw!";
 
     return (
-        <div className="bg-white rounded-2xl shadow-md p-5 sm:p-6 border-t-4 border-christmas-green max-w-md mx-auto">
-            <div className="flex items-center justify-between gap-2 mb-3">
-                <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <Gamepad2 className="w-5 h-5 text-christmas-red" /> Holiday Tic-Tac-Toe
-                </h3>
-                <button
-                    type="button"
-                    onClick={resetGame}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-2.5 py-1.5 rounded-lg transition"
-                >
-                    <RotateCcw className="w-3.5 h-3.5" /> Reset
-                </button>
+        <div className="x8-window max-w-md mx-auto">
+            <div className="x8-window__bar">
+                <span className="flex items-center gap-2">
+                    <PixelSprite name="star" scale={2} />
+                    <span>TicTacToe_vs_Elfs.exe</span>
+                </span>
+                <span className="x8-window__dots" aria-hidden="true"><i /><i /><i /></span>
             </div>
 
-            <p className="text-xs text-gray-500 mb-4">
-                Pairing hasn&apos;t started yet — play against the Elfs while you wait!
-            </p>
-
-            {/* Scoreboard */}
-            <div className="grid grid-cols-3 gap-2 mb-4 text-center text-xs">
-                <div className="bg-red-50 border border-red-100 rounded-lg py-1.5">
-                    <div className="text-gray-500">You (X)</div>
-                    <div className="font-bold text-christmas-red text-base">{scores.player}</div>
+            <div className="x8-window__body space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-base" style={{ color: 'var(--x8-ink)' }}>
+                        Waiting for pairing — play vs Elfs!
+                    </span>
+                    <button
+                        type="button"
+                        onClick={resetGame}
+                        className="x8-btn x8-btn--sm x8-btn--night shrink-0"
+                    >
+                        Reset
+                    </button>
                 </div>
-                <div className="bg-gray-50 border border-gray-200 rounded-lg py-1.5">
-                    <div className="text-gray-500">Draws</div>
-                    <div className="font-bold text-gray-700 text-base">{scores.draws}</div>
-                </div>
-                <div className="bg-green-50 border border-green-100 rounded-lg py-1.5">
-                    <div className="text-gray-500">Elfs (O)</div>
-                    <div className="font-bold text-christmas-green text-base">{scores.elfs}</div>
-                </div>
-            </div>
 
-            <div className="text-center text-sm font-semibold text-gray-700 mb-3">
-                {statusText}
-            </div>
+                {/* Scoreboard */}
+                <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="x8-stat py-2 px-1">
+                        <span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-red-hi)' }}>{scores.player}</span>
+                        <span className="x8-stat__label">You (X)</span>
+                    </div>
+                    <div className="x8-stat py-2 px-1">
+                        <span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-ice)' }}>{scores.draws}</span>
+                        <span className="x8-stat__label">Draws</span>
+                    </div>
+                    <div className="x8-stat py-2 px-1">
+                        <span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-green-hi)' }}>{scores.elfs}</span>
+                        <span className="x8-stat__label">Elfs (O)</span>
+                    </div>
+                </div>
 
-            {/* 3x3 Board */}
-            <div className="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto">
-                {board.map((cell, idx) => {
-                    const isWinningCell = result?.line?.includes(idx);
-                    return (
-                        <button
-                            key={idx}
-                            type="button"
-                            onClick={() => handleCellClick(idx)}
-                            disabled={Boolean(cell) || Boolean(result) || !isPlayerTurn}
-                            className={`aspect-square rounded-xl text-2xl font-bold flex items-center justify-center border-2 transition ${
-                                isWinningCell
-                                    ? 'bg-yellow-100 border-christmas-gold'
-                                    : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-                            } ${cell === 'X' ? 'text-christmas-red' : 'text-christmas-green'} disabled:cursor-default`}
-                        >
-                            {cell}
-                        </button>
-                    );
-                })}
+                <div className="text-center x8-h3" style={{ color: 'var(--x8-ink)' }}>
+                    {statusText}
+                </div>
+
+                {/* 3x3 Board */}
+                <div className="grid grid-cols-3 gap-3 max-w-[240px] mx-auto pb-1">
+                    {board.map((cell, idx) => {
+                        const isWinningCell = result?.line?.includes(idx);
+                        return (
+                            <button
+                                key={idx}
+                                type="button"
+                                onClick={() => handleCellClick(idx)}
+                                disabled={Boolean(cell) || Boolean(result) || !isPlayerTurn}
+                                className="x8-px aspect-square flex items-center justify-center transition"
+                                style={{
+                                    '--bd': isWinningCell ? 'var(--x8-gold)' : 'var(--x8-ink)',
+                                    background: isWinningCell ? 'var(--x8-gold-hi)' : 'var(--x8-night-800)',
+                                    fontFamily: 'var(--x8-font-display)',
+                                    fontSize: '20px',
+                                    color: cell === 'X' ? 'var(--x8-red-hi)' : 'var(--x8-green-hi)',
+                                    cursor: cell || result || !isPlayerTurn ? 'default' : 'pointer',
+                                }}
+                            >
+                                {cell || ''}
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );

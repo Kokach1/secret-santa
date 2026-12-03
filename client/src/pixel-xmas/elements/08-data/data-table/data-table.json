@@ -1,0 +1,36 @@
+{
+  "id": "data-table",
+  "name": "Table",
+  "category": "Data",
+  "description": "Striped pixel table. Scrolls sideways inside its wrapper on phones. Use x8-num for right-aligned numbers.",
+  "classes": "x8-table-wrap · x8-table",
+  "cssClasses": [
+    "x8-badge",
+    "x8-badge--green",
+    "x8-badge--red",
+    "x8-num",
+    "x8-table",
+    "x8-table-wrap"
+  ],
+  "html": "<div class=\"x8-table-wrap\"><table class=\"x8-table\">\n  <thead><tr><th>Name</th><th>Dept / Sem</th><th>Status</th><th class=\"x8-num\">Gifts</th></tr></thead>\n  <tbody>\n    <tr><td>Asha K</td><td>CSE / S5</td><td><span class=\"x8-badge x8-badge--green\">Verified</span></td><td class=\"x8-num\">3</td></tr>\n    <tr><td>Rohan M</td><td>ECE / S3</td><td><span class=\"x8-badge x8-badge--red\">Pending</span></td><td class=\"x8-num\">0</td></tr>\n    <tr><td>Mia J</td><td>ME / S7</td><td><span class=\"x8-badge x8-badge--green\">Verified</span></td><td class=\"x8-num\">2</td></tr>\n  </tbody></table></div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/08-data/data-table/data-table.html",
+    "snippet": "elements/08-data/data-table/data-table.snippet.html",
+    "meta": "elements/08-data/data-table/data-table.json",
+    "preview": "elements/08-data/data-table/data-table.preview.png",
+    "css": "elements/08-data/data-table/data-table.css"
+  },
+  "bytes": {
+    "css": 1467,
+    "js": 0
+  },
+  "interactive": false
+}

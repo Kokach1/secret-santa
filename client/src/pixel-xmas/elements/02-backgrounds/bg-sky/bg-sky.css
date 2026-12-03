@@ -1,0 +1,17 @@
+/* ==========================================================================
+   bg-sky.css — Banded sky      (Pixel Xmas Elements · Backgrounds)
+   Hard colour stops instead of a smooth gradient = pixel-art sky bands. Night (default), --dusk and --day.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-grid {
+  display: grid;
+  gap: var(--gap, var(--x8-s5));
+  grid-template-columns: repeat(auto-fit, minmax(var(--min, 260px), 1fr));
+}
+
+.x8-bg-sky       { background: linear-gradient(to bottom, #080b24 0 20%, #0e1442 20% 40%, #171f5c 40% 60%, #243088 60% 80%, #3b4ab5 80%); }
+.x8-bg-sky--dusk { background: linear-gradient(to bottom, #25104a 0 16%, #4b1a6b 16% 33%, #8a2a78 33% 50%, #d9486b 50% 66%, #ff8e4d 66% 83%, #ffc866 83%); }
+.x8-bg-sky--day  { background: linear-gradient(to bottom, #4aa8ff 0 25%, #76c2ff 25% 50%, #a8e6ff 50% 75%, #e6f8ff 75%); }

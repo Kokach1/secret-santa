@@ -1,0 +1,37 @@
+{
+  "id": "form-dropzone",
+  "name": "File dropzone",
+  "category": "Forms",
+  "description": "Drag-and-drop / click file picker. Classes .is-over (dragging) and .is-done (file chosen) are set by a few lines of JS (see snippet).",
+  "classes": "x8-dropzone (.is-over .is-done)",
+  "cssClasses": [
+    "x8-display",
+    "x8-dropzone",
+    "x8-muted",
+    "x8-sprite",
+    "x8-sr-only",
+    "x8-text-sm"
+  ],
+  "html": "<label class=\"x8-dropzone\"><span class=\"x8-sprite\" data-sprite=\"gift\" data-scale=\"3\"></span><span class=\"x8-display\" style=\"font-size:10px\">Drop a file or click</span><span class=\"x8-muted x8-text-sm\">.xlsx or .csv</span><input type=\"file\" class=\"x8-sr-only\"></label>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/04-forms/form-dropzone/form-dropzone.html",
+    "snippet": "elements/04-forms/form-dropzone/form-dropzone.snippet.html",
+    "meta": "elements/04-forms/form-dropzone/form-dropzone.json",
+    "preview": "elements/04-forms/form-dropzone/form-dropzone.preview.png",
+    "css": "elements/04-forms/form-dropzone/form-dropzone.css",
+    "js": "elements/04-forms/form-dropzone/form-dropzone.js"
+  },
+  "bytes": {
+    "css": 1235,
+    "js": 4199
+  },
+  "interactive": true
+}

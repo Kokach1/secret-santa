@@ -1,0 +1,14 @@
+<!-- ==========================================================================
+  ELEMENT  : found-pixel-border — Pixel border utility
+  CATEGORY : Foundation
+  WHAT     : Four offset box-shadows make a notched "NES window" border on any element. Set --bd to change the colour; x8-px--sm makes it 2px; x8-drop adds a hard drop shadow.
+  CLASSES  : x8-drop x8-px x8-px--sm
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="found-pixel-border.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) No script needed.
+  ========================================================================== -->
+
+<div class="x8-px" style="--bd: var(--x8-gold); padding: 16px; background: var(--x8-night-800)">Gold pixel border</div>
+<div class="x8-px x8-px--sm" style="--bd: var(--x8-green-hi); padding: 16px; background: var(--x8-night-800); margin-top: 12px">Thin (2px) green border</div>

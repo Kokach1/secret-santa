@@ -1,0 +1,36 @@
+<!-- ==========================================================================
+  ELEMENT  : sprite-library — Sprite library (all 15)
+  CATEGORY : Sprites
+  WHAT     : The complete sprite engine with all 15 sprites. Add your own with X8.sprites.maps.mine = ["..rr..", ".rrrr."] (one letter per pixel, palette X8.sprites.PAL).
+  CLASSES  : x8-grid x8-sprite x8-sprite--bob x8-sprite--spin
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="sprite-library.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) Before </body>: <script src="sprite-library.js"></script>
+  ========================================================================== -->
+
+<div class="x8-grid" style="--min:110px;--gap:12px">
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="tree" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">tree</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="gift" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">gift</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="star" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">star</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="candy" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">candy</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="bell" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">bell</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="snowman" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">snowman</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="santa" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">santa</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="stocking" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">stocking</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="heart" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">heart</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="snowflake" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">snowflake</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="ornament" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">ornament</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="reindeer" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">reindeer</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="cookie" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">cookie</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="deer" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">deer</div></div>
+  <div style="background:var(--x8-night-800);padding:12px;text-align:center"><span class="x8-sprite" data-sprite="sleigh" data-scale="4"></span><div style="font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px">sleigh</div></div>
+</div>
+
+<!-- JS API:
+     X8.sprites.mount(root);                       // render every [data-sprite] inside root
+     X8.sprites.canvas("gift", { scale: 4 });
+     X8.sprites.url("star", { scale: 4 });
+     X8.sprites.maps.mine = ["..rr..", ".rrrr."];   // add your own
+-->

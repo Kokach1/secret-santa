@@ -1,0 +1,35 @@
+{
+  "id": "card-stat",
+  "name": "Stat tiles",
+  "category": "Cards",
+  "description": "Big-number tiles for dashboards.",
+  "classes": "x8-stat · __value · __label",
+  "cssClasses": [
+    "x8-grid",
+    "x8-grid--3",
+    "x8-stat",
+    "x8-stat__label",
+    "x8-stat__value"
+  ],
+  "html": "<div class=\"x8-grid x8-grid--3\" style=\"--gap:12px\">\n  <div class=\"x8-stat\"><span class=\"x8-stat__value\">128</span><span class=\"x8-stat__label\">Players</span></div>\n  <div class=\"x8-stat\"><span class=\"x8-stat__value\">64</span><span class=\"x8-stat__label\">Pairs</span></div>\n  <div class=\"x8-stat\"><span class=\"x8-stat__value\">12d</span><span class=\"x8-stat__label\">Left</span></div>\n</div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/05-cards/card-stat/card-stat.html",
+    "snippet": "elements/05-cards/card-stat/card-stat.snippet.html",
+    "meta": "elements/05-cards/card-stat/card-stat.json",
+    "preview": "elements/05-cards/card-stat/card-stat.preview.png",
+    "css": "elements/05-cards/card-stat/card-stat.css"
+  },
+  "bytes": {
+    "css": 1051,
+    "js": 0
+  },
+  "interactive": false
+}

@@ -1,0 +1,17 @@
+<!-- ==========================================================================
+  ELEMENT  : bg-sky — Banded sky
+  CATEGORY : Backgrounds
+  WHAT     : Hard colour stops instead of a smooth gradient = pixel-art sky bands. Night (default), --dusk and --day.
+  CLASSES  : x8-bg-sky x8-bg-sky--day x8-bg-sky--dusk x8-grid
+  --------------------------------------------------------------------------
+  1) In <head>:    <link rel="stylesheet" href="_shared/x8-base.css">
+                   <link rel="stylesheet" href="bg-sky.css">
+  2) <body> needs class="x8" (or wrap the element in <div class="x8">).
+  3) No script needed.
+  ========================================================================== -->
+
+<div class="x8-grid" style="--min:140px;--gap:12px">
+  <div class="x8-bg-sky" style="height:120px"></div>
+  <div class="x8-bg-sky x8-bg-sky--dusk" style="height:120px"></div>
+  <div class="x8-bg-sky x8-bg-sky--day" style="height:120px"></div>
+</div>

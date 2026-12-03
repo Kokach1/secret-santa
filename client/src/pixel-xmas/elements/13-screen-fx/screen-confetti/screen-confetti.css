@@ -1,0 +1,9 @@
+/* ==========================================================================
+   screen-confetti.css — Confetti      (Pixel Xmas Elements · Screen FX)
+   Chunky square confetti on its own canvas layer. X8.confetti(x,y) · .fromEl(el) · .rain(ms).
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-confetti { position: fixed; inset: 0; z-index: var(--x8-z-fx); pointer-events: none; width: 100%; height: 100%; image-rendering: pixelated; }

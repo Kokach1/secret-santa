@@ -1,0 +1,40 @@
+{
+  "id": "sprite-library",
+  "name": "Sprite library (all 15)",
+  "category": "Sprites",
+  "description": "The complete sprite engine with all 15 sprites. Add your own with X8.sprites.maps.mine = [\"..rr..\", \".rrrr.\"] (one letter per pixel, palette X8.sprites.PAL).",
+  "classes": "x8-sprite · X8.sprites",
+  "cssClasses": [
+    "x8-grid",
+    "x8-sprite",
+    "x8-sprite--bob",
+    "x8-sprite--spin"
+  ],
+  "html": "<div class=\"x8-grid\" style=\"--min:110px;--gap:12px\">\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"tree\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">tree</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"gift\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">gift</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"star\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">star</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"candy\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">candy</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"bell\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">bell</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"snowman\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">snowman</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"santa\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">santa</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"stocking\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">stocking</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"heart\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">heart</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"snowflake\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">snowflake</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"ornament\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">ornament</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"reindeer\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">reindeer</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"cookie\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">cookie</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"deer\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">deer</div></div>\n  <div style=\"background:var(--x8-night-800);padding:12px;text-align:center\"><span class=\"x8-sprite\" data-sprite=\"sleigh\" data-scale=\"4\"></span><div style=\"font:9px var(--x8-font-display);color:var(--x8-gold);margin-top:8px\">sleigh</div></div>\n</div>",
+  "api": [
+    "X8.sprites.mount(root);                       // render every [data-sprite] inside root",
+    "X8.sprites.canvas(\"gift\", { scale: 4 });",
+    "X8.sprites.url(\"star\", { scale: 4 });",
+    "X8.sprites.maps.mine = [\"..rr..\", \".rrrr.\"];   // add your own"
+  ],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/14-sprites/sprite-library/sprite-library.html",
+    "snippet": "elements/14-sprites/sprite-library/sprite-library.snippet.html",
+    "meta": "elements/14-sprites/sprite-library/sprite-library.json",
+    "preview": "elements/14-sprites/sprite-library/sprite-library.preview.png",
+    "css": "elements/14-sprites/sprite-library/sprite-library.css",
+    "js": "elements/14-sprites/sprite-library/sprite-library.js"
+  },
+  "bytes": {
+    "css": 662,
+    "js": 7734
+  },
+  "interactive": false
+}

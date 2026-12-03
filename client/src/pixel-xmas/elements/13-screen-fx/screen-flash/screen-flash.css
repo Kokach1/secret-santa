@@ -1,0 +1,10 @@
+/* ==========================================================================
+   screen-flash.css — Screen flash      (Pixel Xmas Elements · Screen FX)
+   A white full-screen flash for big moments (reveals, wins). X8.flash().
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-flash { position: fixed; inset: 0; z-index: var(--x8-z-fx); background: #fff; pointer-events: none; animation: x8-flash .45s steps(4, end) forwards; }
+@keyframes x8-flash { 0% { opacity: .9; } 100% { opacity: 0; } }

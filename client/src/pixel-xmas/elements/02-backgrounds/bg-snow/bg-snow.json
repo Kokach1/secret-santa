@@ -1,0 +1,33 @@
+{
+  "id": "bg-snow",
+  "name": "CSS snowfall",
+  "category": "Backgrounds",
+  "description": "Three parallax tiles of pixel flakes, pure CSS (no JS). Put it inside any position:relative box. Modifiers --slow / --fast.",
+  "classes": "x8-bg-snow (--slow --fast)",
+  "cssClasses": [
+    "x8-bg-snow",
+    "x8-bg-snow--fast",
+    "x8-bg-snow--slow"
+  ],
+  "html": "<div style=\"position:relative;height:200px;overflow:hidden;background:var(--x8-night-900)\"><div class=\"x8-bg-snow\"></div></div>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/02-backgrounds/bg-snow/bg-snow.html",
+    "snippet": "elements/02-backgrounds/bg-snow/bg-snow.snippet.html",
+    "meta": "elements/02-backgrounds/bg-snow/bg-snow.json",
+    "preview": "elements/02-backgrounds/bg-snow/bg-snow.preview.png",
+    "css": "elements/02-backgrounds/bg-snow/bg-snow.css"
+  },
+  "bytes": {
+    "css": 4364,
+    "js": 0
+  },
+  "interactive": false
+}

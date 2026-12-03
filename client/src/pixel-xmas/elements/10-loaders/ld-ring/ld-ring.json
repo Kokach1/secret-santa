@@ -1,0 +1,37 @@
+{
+  "id": "ld-ring",
+  "name": "Ring spinner",
+  "category": "Loaders",
+  "description": "Eight pixel cells chase around a ring. Colours --red --green --ice --white, sizes --lg --xl. The same animation powers the button loading state.",
+  "classes": "x8-ld-ring (--red --green --ice --white · --lg --xl)",
+  "cssClasses": [
+    "x8-ld-ring",
+    "x8-ld-ring--green",
+    "x8-ld-ring--ice",
+    "x8-ld-ring--lg",
+    "x8-ld-ring--red",
+    "x8-ld-ring--white",
+    "x8-ld-ring--xl"
+  ],
+  "html": "<span class=\"x8-ld-ring\"></span><span class=\"x8-ld-ring x8-ld-ring--red x8-ld-ring--lg\"></span><span class=\"x8-ld-ring x8-ld-ring--green x8-ld-ring--lg\"></span><span class=\"x8-ld-ring x8-ld-ring--ice x8-ld-ring--xl\"></span>",
+  "api": [],
+  "requires": {
+    "shared": [
+      "_shared/x8-base.css"
+    ],
+    "elements": []
+  },
+  "optional": [],
+  "files": {
+    "demo": "elements/10-loaders/ld-ring/ld-ring.html",
+    "snippet": "elements/10-loaders/ld-ring/ld-ring.snippet.html",
+    "meta": "elements/10-loaders/ld-ring/ld-ring.json",
+    "preview": "elements/10-loaders/ld-ring/ld-ring.preview.png",
+    "css": "elements/10-loaders/ld-ring/ld-ring.css"
+  },
+  "bytes": {
+    "css": 4315,
+    "js": 0
+  },
+  "interactive": false
+}

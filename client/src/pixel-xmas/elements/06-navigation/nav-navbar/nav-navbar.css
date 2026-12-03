@@ -1,0 +1,107 @@
+/* ==========================================================================
+   nav-navbar.css — Navbar with string lights      (Pixel Xmas Elements · Navigation)
+   Header bar with brand + actions. Drop <div class="x8-lights"> inside for blinking Christmas bulbs along the bottom edge.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-btn {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x8-btn { transition: none !important; }
+}
+
+@media (max-width: 720px) { .x8-hide-sm { display: none !important; } }
+
+.x8-btn {
+  --bg: var(--x8-red);
+  --bg-hi: var(--x8-red-hi);
+  --bg-lo: var(--x8-red-lo);
+  --fg: var(--x8-white);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--x8-s2);
+  margin: var(--px);
+  padding: 14px 18px 16px;
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 12px / 1.2 var(--x8-font-display);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    var(--x8-edge),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--bg-lo),
+    inset var(--px) var(--px) 0 0 var(--bg-hi);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
+}
+.x8-btn:hover  { filter: brightness(1.12); transform: translateY(-2px); }
+.x8-btn:active {
+  transform: translateY(var(--px));
+  filter: none;
+  box-shadow:
+    var(--x8-edge),
+    inset var(--px) var(--px) 0 0 var(--bg-lo);
+}
+.x8-btn--night { --bg: var(--x8-night-700); --bg-hi: var(--x8-night-500); --bg-lo: var(--x8-night-900); }
+.x8-btn--sm { padding: 9px 12px 11px; font-size: 10px; }
+.x8-btn[disabled] {
+  --bg: #5a5f80; --bg-hi: #7a80a6; --bg-lo: #3d4060; --fg: #b9bdd6;
+  cursor: not-allowed; filter: none; transform: none; text-shadow: none;
+}
+.x8-btn .x8-sprite { margin: -4px 0; }
+
+.x8-navbar {
+  position: sticky; top: 0; z-index: var(--x8-z-nav);
+  padding: var(--x8-s3) 0 calc(var(--x8-s3) + var(--px));
+  background: var(--x8-red);
+  color: #fff;
+  box-shadow:
+    inset 0 calc(var(--px) * -1) 0 var(--x8-red-lo),
+    inset 0 var(--px) 0 var(--x8-red-hi),
+    0 var(--px) 0 var(--x8-ink);
+}
+.x8-navbar__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--x8-s4);
+  max-width: 1100px; margin: 0 auto; padding: 0 var(--x8-s4);
+}
+.x8-navbar__brand {
+  display: flex; align-items: center; gap: var(--x8-s3);
+  font: 14px / 1.2 var(--x8-font-display); text-transform: uppercase;
+  color: #fff; text-shadow: 3px 3px 0 rgba(0, 0, 0, .35); text-decoration: none;
+}
+.x8-navbar__actions { display: flex; align-items: center; gap: var(--x8-s3); }
+.x8-navbar__user { font-size: var(--x8-fs-body); }
+@media (max-width: 560px) { .x8-navbar__brand { font-size: 10px; } }
+.x8-lights {
+  position: absolute; left: 0; right: 0; top: 100%; height: 24px;
+  pointer-events: none; overflow: hidden;
+  --wire: var(--x8-ink);
+}
+.x8-lights::before, .x8-lights::after {
+  content: ""; position: absolute; inset: 0;
+  background-size: 160px 24px; background-repeat: repeat-x;
+}
+.x8-lights { background: linear-gradient(var(--wire), var(--wire)) 0 0 / 100% 4px no-repeat; }
+.x8-lights::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%2724%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%2713%27%20y%3D%274%27%20width%3D%276%27%20height%3D%274%27%20fill%3D%27%23140e2b%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%278%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%23e63946%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2710%27%20width%3D%2712%27%20height%3D%276%27%20fill%3D%27%23e63946%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%2716%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%23e63946%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%2710%27%20width%3D%272%27%20height%3D%274%27%20fill%3D%27%23ff7b84%27%2F%3E%3Crect%20x%3D%2793%27%20y%3D%274%27%20width%3D%276%27%20height%3D%274%27%20fill%3D%27%23140e2b%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%278%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%232fb457%27%2F%3E%3Crect%20x%3D%2790%27%20y%3D%2710%27%20width%3D%2712%27%20height%3D%276%27%20fill%3D%27%232fb457%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2716%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%232fb457%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2710%27%20width%3D%272%27%20height%3D%274%27%20fill%3D%27%237be08f%27%2F%3E%3C%2Fsvg%3E"); animation: x8-lights-a 1s steps(1, end) infinite; }
+.x8-lights::after  { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%2724%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%2753%27%20y%3D%274%27%20width%3D%276%27%20height%3D%274%27%20fill%3D%27%23140e2b%27%2F%3E%3Crect%20x%3D%2752%27%20y%3D%278%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%23ffd23f%27%2F%3E%3Crect%20x%3D%2750%27%20y%3D%2710%27%20width%3D%2712%27%20height%3D%276%27%20fill%3D%27%23ffd23f%27%2F%3E%3Crect%20x%3D%2752%27%20y%3D%2716%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%23ffd23f%27%2F%3E%3Crect%20x%3D%2752%27%20y%3D%2710%27%20width%3D%272%27%20height%3D%274%27%20fill%3D%27%23fff1a0%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%274%27%20width%3D%276%27%20height%3D%274%27%20fill%3D%27%23140e2b%27%2F%3E%3Crect%20x%3D%27132%27%20y%3D%278%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%23a8e6ff%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%2710%27%20width%3D%2712%27%20height%3D%276%27%20fill%3D%27%23a8e6ff%27%2F%3E%3Crect%20x%3D%27132%27%20y%3D%2716%27%20width%3D%278%27%20height%3D%272%27%20fill%3D%27%23a8e6ff%27%2F%3E%3Crect%20x%3D%27132%27%20y%3D%2710%27%20width%3D%272%27%20height%3D%274%27%20fill%3D%27%23e6f8ff%27%2F%3E%3C%2Fsvg%3E"); animation: x8-lights-b 1s steps(1, end) infinite; }
+@keyframes x8-lights-a { 0% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes x8-lights-b { 0% { opacity: .35; } 50% { opacity: 1; } }
+
+.x8-sprite { display: inline-block; vertical-align: middle; line-height: 0; image-rendering: pixelated; }
+.x8-sprite img { display: block; image-rendering: pixelated; }

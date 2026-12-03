@@ -1,0 +1,27 @@
+/* ==========================================================================
+   data-countdown.css — Countdown      (Pixel Xmas Elements · Data)
+   LCD-style D/H/M/S cells that tick every second. X8.countdown(el, date, onDone) returns {stop}.
+
+   REQUIRES : _shared/x8-base.css  (tokens + fonts + .x8 reset; put class="x8" on <body> or a wrapper)
+   SCOPE    : only the rules and @keyframes this element needs, nothing else.
+   ========================================================================== */
+
+.x8-countdown__cell {
+  --bd: var(--x8-ink);
+  --x8-edge:
+    0 calc(var(--px) * -1) 0 0 var(--bd),
+    0 var(--px) 0 0 var(--bd),
+    calc(var(--px) * -1) 0 0 0 var(--bd),
+    var(--px) 0 0 0 var(--bd);
+}
+
+.x8-countdown { display: flex; gap: var(--x8-s3); justify-content: center; flex-wrap: wrap; }
+.x8-countdown__cell {
+  --bd: var(--x8-ink);
+  min-width: 78px; margin: var(--px); padding: 12px 8px 8px; text-align: center;
+  background: var(--x8-night-950);
+  box-shadow: var(--x8-edge), inset 0 0 0 2px var(--x8-night-600);
+}
+.x8-countdown__num { display: block; font: 26px var(--x8-font-display); color: var(--x8-gold); text-shadow: 3px 3px 0 var(--x8-gold-lo); }
+.x8-countdown__unit { display: block; margin-top: 8px; font: 7px var(--x8-font-display); color: var(--x8-ice); text-transform: uppercase; }
+@media (max-width: 480px) { .x8-countdown__cell { min-width: 64px; } .x8-countdown__num { font-size: 18px; } }
