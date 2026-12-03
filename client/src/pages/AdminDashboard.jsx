@@ -113,8 +113,8 @@ export default function AdminDashboard() {
 
     const handlePasswordUpdate = async (e) => {
         e.preventDefault();
-        if (newPassword.length < 8) {
-            alert('Password must be at least 8 characters.');
+        if (newPassword.length < 4) {
+            alert('PIN must be at least 4 characters.');
             return;
         }
         setSavingPassword(true);
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
                         onClick={() => setPasswordOpen(true)}
                         className="inline-flex items-center gap-1.5 text-xs font-bold bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg shadow-sm transition"
                     >
-                        <KeyRound className="w-3.5 h-3.5 text-christmas-green" /> Change Password
+                        <KeyRound className="w-3.5 h-3.5 text-christmas-green" /> Change PIN
                     </button>
                     <button
                         type="button"
@@ -332,7 +332,7 @@ export default function AdminDashboard() {
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
                         <div className="flex items-center justify-between">
                             <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                                <KeyRound className="w-5 h-5 text-christmas-green" /> Change Admin Password
+                                <KeyRound className="w-5 h-5 text-christmas-green" /> Change Admin PIN
                             </h3>
                             <button
                                 type="button"
@@ -345,16 +345,16 @@ export default function AdminDashboard() {
                         <form onSubmit={handlePasswordUpdate} className="space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    New Strong Password (min 8 chars)
+                                    New PIN (min 4 chars)
                                 </label>
                                 <input
                                     type="password"
                                     required
-                                    minLength={8}
+                                    minLength={4}
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-christmas-green outline-none"
-                                    placeholder="Enter new password"
+                                    placeholder="Enter new PIN"
                                 />
                             </div>
                             <div className="flex justify-end gap-2">
@@ -370,7 +370,7 @@ export default function AdminDashboard() {
                                     disabled={savingPassword}
                                     className="px-4 py-2 rounded-lg bg-christmas-green hover:bg-green-800 text-white text-sm font-bold disabled:opacity-60"
                                 >
-                                    {savingPassword ? 'Updating...' : 'Update Password'}
+                                    {savingPassword ? 'Updating...' : 'Update PIN'}
                                 </button>
                             </div>
                         </form>

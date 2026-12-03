@@ -284,71 +284,112 @@ router.post('/complete-registration', firebaseAuth, verifyRateLimiter, async (re
     }
 });
 
+async function getAdminSecurityConfig() {
+    const doc = await db.collection('settings').doc('admin_security').get();
+    const data = doc.exists ? doc.data() : {};
+    const allowedEmail = (process.env.ADMIN_ALLOWED_EMAIL || data.allowedEmail || '').trim().toLowerCase();
+    const pinHash = process.env.ADMIN_PIN_HASH || data.pinHash || '';
+    return { allowedEmail, pinHash };
+}
+
 // GET /auth/admin-public-key
-// Returns ephemeral RSA-OAEP public key so admin credentials are encrypted client-side before transmission
+// Returns ephemeral RSA-OAEP public key so admin PIN is encrypted client-side before transmission
 router.get('/admin-public-key', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.json(getPublicKeyInfo());
 });
 
-// POST /auth/login (Encrypted Admin login only; students use Firebase Google Sign-In)
-router.post('/login', loginRateLimiter, async (req, res) => {
+// POST /auth/admin-google-check
+// Step 1 of Admin Auth: Verify Google OAuth account matches the single allowed admin email
+router.post('/admin-google-check', firebaseAuth, loginRateLimiter, async (req, res) => {
     try {
-        const { encryptedPayload } = req.body || {};
-        if (!encryptedPayload) {
-            return res.status(400).json({ message: 'Encrypted credentials are required. Please refresh and try again.' });
+        const { allowedEmail } = await getAdminSecurityConfig();
+        if (!allowedEmail) {
+            return res.status(503).json({ message: 'Admin security configuration is not initialized.' });
         }
 
-        let email;
-        let password;
+        if (!req.firebaseUser.emailVerified || req.firebaseUser.email !== allowedEmail) {
+            return res.status(403).json({
+                message: 'Access denied. This Google account is not authorized for Admin access.',
+            });
+        }
+
+        return res.json({
+            authorized: true,
+            email: req.firebaseUser.email,
+        });
+    } catch (error) {
+        console.error('[ADMIN AUTH] Google check error:', error.message);
+        return res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// POST /auth/admin-pin-login
+// Step 2 of Admin Auth: Verify Google OAuth AND RSA-OAEP encrypted Admin PIN
+router.post('/admin-pin-login', firebaseAuth, loginRateLimiter, async (req, res) => {
+    try {
+        const { allowedEmail, pinHash } = await getAdminSecurityConfig();
+        if (!allowedEmail || !pinHash) {
+            return res.status(503).json({ message: 'Admin security configuration is not initialized.' });
+        }
+
+        if (!req.firebaseUser.emailVerified || req.firebaseUser.email !== allowedEmail) {
+            return res.status(403).json({
+                message: 'Access denied. Unauthorized Google account.',
+            });
+        }
+
+        const { encryptedPayload } = req.body || {};
+        if (!encryptedPayload) {
+            return res.status(400).json({ message: 'Encrypted PIN is required. Please try again.' });
+        }
+
+        let pin;
         try {
             const decrypted = decryptAdminPayload(encryptedPayload);
-            email = decrypted.email;
-            password = decrypted.password;
+            pin = decrypted.password;
         } catch (decryptErr) {
             return res.status(400).json({
                 code: 'KEY_EXPIRED_OR_INVALID',
-                message: decryptErr.message || 'Invalid encrypted login payload. Please retry.',
+                message: decryptErr.message || 'Invalid encrypted PIN payload. Please retry.',
             });
         }
 
-        if (!email || !password) {
-            return res.status(400).json({ message: 'Credentials are required' });
+        if (!pin) {
+            return res.status(400).json({ message: 'Admin PIN is required.' });
         }
 
-        const user = await User.findOne({ email });
-        if (!user) return res.status(401).json({ message: 'Invalid credentials' });
-
-        if (user.role !== 'admin') {
-            return res.status(403).json({
-                message: 'Students must sign in using Google Authentication.',
-            });
+        const isValidPin = await bcrypt.compare(pin, pinHash);
+        if (!isValidPin) {
+            return res.status(401).json({ message: 'Invalid Admin PIN.' });
         }
-
-        const isValid = await bcrypt.compare(password, user.password);
-        if (!isValid) return res.status(401).json({ message: 'Invalid credentials' });
 
         const token = jwt.sign(
-            { userId: user._id, role: user.role },
+            { userId: req.firebaseUser.uid, email: allowedEmail, role: 'admin' },
             process.env.JWT_SECRET,
             { expiresIn: '7d' }
         );
 
-        res.json({
+        return res.json({
             token,
             user: {
-                id: user._id,
-                email: user.email,
-                name: user.name,
-                role: user.role,
-                isVerified: user.isVerified,
-                detailsCompleted: user.detailsCompleted,
+                id: req.firebaseUser.uid,
+                email: allowedEmail,
+                name: req.firebaseUser.name || 'Admin',
+                role: 'admin',
+                isVerified: true,
+                detailsCompleted: true,
             },
         });
     } catch (error) {
-        console.error('LOGIN CRASH:', error.message);
-        res.status(500).json({ message: 'Server error' });
+        console.error('[ADMIN AUTH] PIN login error:', error.message);
+        return res.status(500).json({ message: 'Server error' });
     }
+});
+
+// Legacy password login disabled in favor of Google OAuth + PIN
+router.post('/login', (req, res) => {
+    res.status(410).json({ message: 'Password login is disabled. Admin login requires Google OAuth + PIN.' });
 });
 
 // Legacy endpoints disabled to prevent bypassing electoral verification

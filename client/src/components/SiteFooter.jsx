@@ -7,7 +7,7 @@ export default function SiteFooter({ dark = false }) {
                 dark ? 'text-gray-400' : 'text-gray-500'
             }`}
         >
-            <span>v2.5.0</span>
+            <span>v2.6.0</span>
             <span>© iedccekgr</span>
         </footer>
     );

@@ -347,22 +347,26 @@ router.post('/reset-pairing', auth(['admin']), async (req, res) => {
     }
 });
 
-// POST /admin/change-password
+// POST /admin/change-password (Updates Admin PIN hash in settings/admin_security)
 router.post('/change-password', auth(['admin']), async (req, res) => {
     try {
         const { encryptedPayload } = req.body || {};
-        const { password: newPassword } = decryptAdminPayload(encryptedPayload);
+        const { password: newPin } = decryptAdminPayload(encryptedPayload);
 
-        if (!newPassword || newPassword.length < 8) {
-            return res.status(400).json({ message: 'New password must be at least 8 characters.' });
+        if (!newPin || newPin.length < 4) {
+            return res.status(400).json({ message: 'New PIN must be at least 4 characters.' });
         }
 
-        const hashedPassword = await bcrypt.hash(newPassword, 12);
-        await User.findByIdAndUpdate(req.user.userId, { password: hashedPassword });
-        res.json({ message: 'Admin password updated securely.' });
+        const pinHash = await bcrypt.hash(newPin, 12);
+        await db.collection('settings').doc('admin_security').set({
+            pinHash,
+            updatedAt: new Date(),
+            updatedBy: req.user.email || req.user.userId,
+        }, { merge: true });
+        res.json({ message: 'Admin PIN updated securely.' });
     } catch (error) {
-        console.error('[ADMIN] Password update failed:', error.message);
-        res.status(400).json({ message: error.message || 'Failed to update password' });
+        console.error('[ADMIN] PIN update failed:', error.message);
+        res.status(400).json({ message: error.message || 'Failed to update PIN' });
     }
 });
 
