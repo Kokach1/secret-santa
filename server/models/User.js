@@ -68,31 +68,37 @@ class User {
         return true;
     }
 
-    // New Helper for Bulk Updates
+    // New Helper for Bulk Updates (chunked <= 400 ops for Firestore 500-write batch limit)
     static async updateMany(query, update) {
-        // Firestore doesn't support 'updateMany' natively efficiently, need build batch
-        const snapshot = await this.find(query).get(); // Using our helper's get
+        const snapshot = await this.find(query).get();
         if (snapshot.empty) return;
 
-        const batch = db.batch();
-        snapshot.forEach(doc => {
-            batch.update(doc.ref, update['$set'] || update); // Handle $set or direct
-        });
-        await batch.commit();
+        const payload = update['$set'] || update;
+        const docs = snapshot.docs;
+        const CHUNK_SIZE = 400;
+        for (let i = 0; i < docs.length; i += CHUNK_SIZE) {
+            const batch = db.batch();
+            docs.slice(i, i + CHUNK_SIZE).forEach(doc => {
+                batch.update(doc.ref, payload);
+            });
+            await batch.commit();
+        }
     }
 
-    // Special bulk write emulation for Pairing
+    // Special bulk write emulation for Pairing (chunked <= 400 ops for Firestore 500-write batch limit)
     static async bulkWrite(ops) {
-        const batch = db.batch();
-        ops.forEach(op => {
-            if (op.updateOne) {
-                const { filter, update } = op.updateOne;
-                // We assume filter is { _id: ... }
-                const ref = this.collection.doc(filter._id);
-                batch.update(ref, update['$set'] || update);
-            }
-        });
-        await batch.commit();
+        const CHUNK_SIZE = 400;
+        for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+            const batch = db.batch();
+            ops.slice(i, i + CHUNK_SIZE).forEach(op => {
+                if (op.updateOne) {
+                    const { filter, update } = op.updateOne;
+                    const ref = this.collection.doc(filter._id);
+                    batch.update(ref, update['$set'] || update);
+                }
+            });
+            await batch.commit();
+        }
     }
 }
 

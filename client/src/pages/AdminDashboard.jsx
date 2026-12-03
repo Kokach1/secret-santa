@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Shuffle, Calendar, Users, ShieldCheck, FileText, X } from 'lucide-react';
+import { Shuffle, Calendar, Users, ShieldCheck, FileText, X, KeyRound } from 'lucide-react';
 import API_URL from '../config';
 import ChristmasHeader from '../components/ChristmasHeader';
 import ElectoralImportSection from '../components/ElectoralImportSection';
 import SiteFooter from '../components/SiteFooter';
+import { encryptAdminCredentials } from '../utils/adminCrypto';
 
 export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
@@ -11,6 +12,9 @@ export default function AdminDashboard() {
     const [termsOpen, setTermsOpen] = useState(false);
     const [termsContent, setTermsContent] = useState('');
     const [savingTerms, setSavingTerms] = useState(false);
+    const [passwordOpen, setPasswordOpen] = useState(false);
+    const [newPassword, setNewPassword] = useState('');
+    const [savingPassword, setSavingPassword] = useState(false);
 
     const fetchStudents = async () => {
         try {
@@ -107,13 +111,56 @@ export default function AdminDashboard() {
         }
     };
 
+    const handlePasswordUpdate = async (e) => {
+        e.preventDefault();
+        if (newPassword.length < 8) {
+            alert('Password must be at least 8 characters.');
+            return;
+        }
+        setSavingPassword(true);
+        try {
+            const encryptedPayload = await encryptAdminCredentials({
+                email: 'admin',
+                password: newPassword,
+            });
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/change-password`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ encryptedPayload }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'Admin password updated!');
+                setNewPassword('');
+                setPasswordOpen(false);
+            } else {
+                alert(data.message || 'Failed to update password');
+            }
+        } catch (err) {
+            alert('Failed to update password: ' + err.message);
+        } finally {
+            setSavingPassword(false);
+        }
+    };
+
     return (
         <div className="min-h-screen flex flex-col justify-between bg-gray-50 overflow-x-hidden">
             <ChristmasHeader user={{ name: 'Admin', role: 'admin' }} />
 
             <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-6 sm:space-y-8">
                 {/* Quick Admin Toolbar */}
-                <div className="flex justify-end">
+                <div className="flex justify-end gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setPasswordOpen(true)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg shadow-sm transition"
+                    >
+                        <KeyRound className="w-3.5 h-3.5 text-christmas-green" /> Change Password
+                    </button>
                     <button
                         type="button"
                         onClick={openTermsModal}
@@ -278,6 +325,58 @@ export default function AdminDashboard() {
             </main>
 
             <SiteFooter />
+
+            {/* Change Admin Password Modal */}
+            {passwordOpen && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <KeyRound className="w-5 h-5 text-christmas-green" /> Change Admin Password
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setPasswordOpen(false)}
+                                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={handlePasswordUpdate} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    New Strong Password (min 8 chars)
+                                </label>
+                                <input
+                                    type="password"
+                                    required
+                                    minLength={8}
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-christmas-green outline-none"
+                                    placeholder="Enter new password"
+                                />
+                            </div>
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setPasswordOpen(false)}
+                                    className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingPassword}
+                                    className="px-4 py-2 rounded-lg bg-christmas-green hover:bg-green-800 text-white text-sm font-bold disabled:opacity-60"
+                                >
+                                    {savingPassword ? 'Updating...' : 'Update Password'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Terms & Conditions Editor Modal */}
             {termsOpen && (

@@ -480,3 +480,29 @@ test('End-to-end verification, fallback detection, and atomic duplicate preventi
     const afterRemoveConfig = await electoralService.getElectoralConfig();
     assert.equal(afterRemoveConfig.activeVersion, 0);
 });
+
+test('RSA-OAEP admin credential encryption, decryption, and replay protection', () => {
+    const crypto = require('node:crypto');
+    const { getPublicKeyInfo, decryptAdminPayload } = require('../utils/adminCrypto');
+    const { publicKey } = getPublicKeyInfo();
+
+    // Valid encrypted payload
+    const validPlain = JSON.stringify({ email: 'kokachi', password: 'StrongPassword123!', ts: Date.now() });
+    const encrypted = crypto.publicEncrypt(
+        { key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' },
+        Buffer.from(validPlain, 'utf8')
+    ).toString('base64');
+
+    const decrypted = decryptAdminPayload(encrypted);
+    assert.equal(decrypted.email, 'kokachi');
+    assert.equal(decrypted.password, 'StrongPassword123!');
+
+    // Expired timestamp must be rejected (anti-replay)
+    const stalePlain = JSON.stringify({ email: 'kokachi', password: 'StrongPassword123!', ts: Date.now() - 5 * 60 * 1000 });
+    const staleEncrypted = crypto.publicEncrypt(
+        { key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' },
+        Buffer.from(stalePlain, 'utf8')
+    ).toString('base64');
+
+    assert.throws(() => decryptAdminPayload(staleEncrypted), /expired/i);
+});

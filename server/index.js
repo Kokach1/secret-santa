@@ -1,37 +1,50 @@
 const express = require('express');
-// const mongoose = require('mongoose'); // Removed for Firebase
 const cors = require('cors');
+const helmet = require('helmet');
 const dotenv = require('dotenv');
+const bcrypt = require('bcryptjs');
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Trust Render / reverse proxy for accurate req.ip in rate limiting
+app.set('trust proxy', 1);
+
+// Security Headers
+app.use(helmet());
+
+// Strict CORS Whitelist (no wildcard subdomains)
+const envOrigins = (process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+const allowedOrigins = new Set([
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'https://secret-santa-cek.onrender.com',
+    'https://secret-santav2.web.app',
+    'https://secret-santav2.firebaseapp.com',
+    ...envOrigins,
+]);
+
 app.use(cors({
     origin: (origin, callback) => {
-        const allowedOrigins = [
-            'http://localhost:5173',
-            'http://localhost:5174',
-            'https://secret-santa-cek.onrender.com',
-            'https://secret-santav2.web.app',
-            'https://secret-santav2.firebaseapp.com',
-        ];
-        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app') || origin.endsWith('.web.app')) {
+        if (!origin || allowedOrigins.has(origin)) {
             callback(null, true);
         } else {
             callback(new Error('Not allowed by CORS'));
         }
     },
-    credentials: true
+    credentials: true,
 }));
-app.use(express.json());
 
-// Database Connection
-// Database Connection (Firebase initialized internally in models)
-const User = require('./models/User'); // Ensure path is correct
-const bcrypt = require('bcryptjs');
+app.use(express.json({ limit: '1mb' }));
+
+// Models
+const User = require('./models/User');
 
 // Routes
 const authRoutes = require('./routes/auth');
@@ -46,28 +59,30 @@ app.get('/', (req, res) => {
     res.send('🎄 Secret Santa API is running! 🎅 (Firebase Edition)');
 });
 
-// Auto-Seed Admin on Start
-async function seedAdmin() {
+// Optional Env-Based Admin Seed (never hardcode default passwords in source code)
+async function seedAdminFromEnv() {
     try {
-        const adminEmail = 'kokachi';
+        const adminEmail = process.env.ADMIN_EMAIL?.trim();
+        const adminPassword = process.env.ADMIN_PASSWORD;
+        if (!adminEmail || !adminPassword) return;
+
         const existingAdmin = await User.findOne({ email: adminEmail });
         if (!existingAdmin) {
-            console.log('⚡ Seeding Admin User...');
-            const hashedPassword = await bcrypt.hash('kokachi@admin', 10);
+            const hashedPassword = await bcrypt.hash(adminPassword, 12);
             await User.create({
                 email: adminEmail,
                 name: 'Super Admin',
                 role: 'admin',
                 approved: true,
-                password: hashedPassword
+                password: hashedPassword,
             });
-            console.log('✅ Admin "kokachi" seeded via Server.');
+            console.log(`✅ Admin seeded from environment configuration.`);
         }
     } catch (err) {
-        console.error('❌ Seeding Error:', err);
+        console.error('❌ Seeding Error:', err.message);
     }
 }
-seedAdmin();
+seedAdminFromEnv();
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server running on port ${PORT}`);

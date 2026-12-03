@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+const bcrypt = require('bcryptjs');
 const auth = require('../middleware/auth');
 const User = require('../models/User');
 const Settings = require('../models/Settings');
 const { db } = require('../config/firebase');
+const { decryptAdminPayload } = require('../utils/adminCrypto');
 const {
     stageElectoralImport,
     activateElectoralImport,
@@ -193,20 +195,19 @@ router.get('/students', auth(['admin']), async (req, res) => {
             return tb - ta;
         });
 
-        // Manual Populate 'paired_to'
-        const students = await Promise.all(studentsRaw.map(async (s) => {
-            if (s.paired_to) {
-                try {
-                    const partner = await User.findById(s.paired_to);
-                    if (partner) {
-                        s.paired_to = { name: partner.name, department: partner.department };
-                    }
-                } catch (e) { console.warn('Failed to populate partner', e); }
-            }
-            // Never return sensitive hashes if present
+        // Build lookup map to avoid N+1 Firestore reads
+        const studentMap = new Map(studentsRaw.map((s) => [s._id, s]));
+
+        const students = studentsRaw.map((s) => {
             const { password, password_plain, ...safeStudent } = s;
+            if (safeStudent.paired_to) {
+                const partner = studentMap.get(safeStudent.paired_to);
+                if (partner) {
+                    safeStudent.paired_to = { name: partner.name, department: partner.department };
+                }
+            }
             return safeStudent;
-        }));
+        });
 
         const settings = await Settings.findOne({ key: 'global_config' });
         res.json({ students, settings });
@@ -343,6 +344,25 @@ router.post('/reset-pairing', auth(['admin']), async (req, res) => {
         res.json({ message: 'Pairing reset.' });
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// POST /admin/change-password
+router.post('/change-password', auth(['admin']), async (req, res) => {
+    try {
+        const { encryptedPayload } = req.body || {};
+        const { password: newPassword } = decryptAdminPayload(encryptedPayload);
+
+        if (!newPassword || newPassword.length < 8) {
+            return res.status(400).json({ message: 'New password must be at least 8 characters.' });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+        await User.findByIdAndUpdate(req.user.userId, { password: hashedPassword });
+        res.json({ message: 'Admin password updated securely.' });
+    } catch (error) {
+        console.error('[ADMIN] Password update failed:', error.message);
+        res.status(400).json({ message: error.message || 'Failed to update password' });
     }
 });
 

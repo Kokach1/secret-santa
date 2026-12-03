@@ -12,11 +12,18 @@ const {
     verifyStudentIdentity,
     completeRegistrationTransaction,
 } = require('../services/electoralService');
+const { getPublicKeyInfo, decryptAdminPayload } = require('../utils/adminCrypto');
 
 const verifyRateLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
     maxRequests: 25,
     keyPrefix: 'verify',
+});
+
+const loginRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 10,
+    keyPrefix: 'admin_login',
 });
 
 const DEFAULT_TERMS_TEXT = `Secret Santa CEK — Terms & Conditions
@@ -277,10 +284,34 @@ router.post('/complete-registration', firebaseAuth, verifyRateLimiter, async (re
     }
 });
 
-// POST /auth/login (Admin login only; students use Firebase Google Sign-In)
-router.post('/login', async (req, res) => {
+// GET /auth/admin-public-key
+// Returns ephemeral RSA-OAEP public key so admin credentials are encrypted client-side before transmission
+router.get('/admin-public-key', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(getPublicKeyInfo());
+});
+
+// POST /auth/login (Encrypted Admin login only; students use Firebase Google Sign-In)
+router.post('/login', loginRateLimiter, async (req, res) => {
     try {
-        const { email, password } = req.body || {};
+        const { encryptedPayload } = req.body || {};
+        if (!encryptedPayload) {
+            return res.status(400).json({ message: 'Encrypted credentials are required. Please refresh and try again.' });
+        }
+
+        let email;
+        let password;
+        try {
+            const decrypted = decryptAdminPayload(encryptedPayload);
+            email = decrypted.email;
+            password = decrypted.password;
+        } catch (decryptErr) {
+            return res.status(400).json({
+                code: 'KEY_EXPIRED_OR_INVALID',
+                message: decryptErr.message || 'Invalid encrypted login payload. Please retry.',
+            });
+        }
+
         if (!email || !password) {
             return res.status(400).json({ message: 'Credentials are required' });
         }
@@ -315,7 +346,7 @@ router.post('/login', async (req, res) => {
             },
         });
     } catch (error) {
-        console.error('LOGIN CRASH:', error);
+        console.error('LOGIN CRASH:', error.message);
         res.status(500).json({ message: 'Server error' });
     }
 });

@@ -45,8 +45,13 @@ export default function StudentDashboard() {
         fetchMe();
         const interval = setInterval(() => {
             fetchMe(true);
-        }, 10000);
-        return () => clearInterval(interval);
+        }, 60000);
+        const onFocus = () => fetchMe(true);
+        window.addEventListener('focus', onFocus);
+        return () => {
+            clearInterval(interval);
+            window.removeEventListener('focus', onFocus);
+        };
     }, []);
 
     const updateProgress = async (stage) => {
