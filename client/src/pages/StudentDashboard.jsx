@@ -20,7 +20,13 @@ export default function StudentDashboard() {
             });
             const data = await res.json();
             if (res.ok) {
-                setUser(() => ({ ...data.user, santa_progress: data.santa_progress, settings: data.settings }));
+                setUser(() => ({
+                    ...data.user,
+                    santa_progress: data.santa_progress,
+                    settings: data.settings,
+                    reveal_santas: data.reveal_santas,
+                    my_santa: data.my_santa,
+                }));
             }
         } catch (err) {
             console.error(err);
@@ -63,7 +69,13 @@ export default function StudentDashboard() {
                 body: JSON.stringify({ stage, status: !user.progress[stage] })
             });
             const updatedUser = await res.json();
-            setUser(prev => ({ ...updatedUser, santa_progress: prev.santa_progress, settings: prev.settings }));
+            setUser(prev => ({
+                ...updatedUser,
+                santa_progress: prev.santa_progress,
+                settings: prev.settings,
+                reveal_santas: prev.reveal_santas,
+                my_santa: prev.my_santa,
+            }));
         } catch (err) {
             console.error(err);
         }
@@ -168,6 +180,30 @@ export default function StudentDashboard() {
                                 </div>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {/* Post-Event Secret Santa Identity Reveal */}
+                {user?.reveal_santas && user?.my_santa && (
+                    <div className="x8-card text-center space-y-4">
+                        <div className="x8-card__head x8-card__head--gold justify-between">
+                            <span className="flex items-center gap-2">
+                                <PixelSprite name="santa" scale={2} />
+                                <span>Your Secret Santa Was...</span>
+                            </span>
+                            <span className={`x8-badge ${user.santa_progress?.gift_delivered ? 'x8-badge--green' : 'x8-badge--red'}`}>
+                                {user.santa_progress?.gift_delivered ? 'Delivered' : 'Not Delivered'}
+                            </span>
+                        </div>
+
+                        <div className="x8-h1" style={{ color: 'var(--x8-gold)' }}>
+                            {user.my_santa.name}
+                        </div>
+
+                        <div className="x8-px inline-block text-left p-4 space-y-1" style={{ '--bd': 'var(--x8-gold)', background: 'var(--x8-night-900)', color: 'var(--x8-cream)' }}>
+                            <div>Dept/Sem: <strong style={{ color: 'var(--x8-gold)' }}>{user.my_santa.department} - {user.my_santa.semester}</strong></div>
+                            <div>Mobile: <strong style={{ color: 'var(--x8-gold)' }}>{user.my_santa.mobile || 'N/A'}</strong></div>
+                        </div>
                     </div>
                 )}
 

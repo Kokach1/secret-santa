@@ -11,6 +11,8 @@ export default function AdminDashboard() {
     const [stats, setStats] = useState({ total: 0, approved: 0, verified: 0 });
     const [registrationClosed, setRegistrationClosed] = useState(false);
     const [togglingReg, setTogglingReg] = useState(false);
+    const [revealSantas, setRevealSantas] = useState(false);
+    const [togglingReveal, setTogglingReveal] = useState(false);
     const [termsOpen, setTermsOpen] = useState(false);
     const [termsContent, setTermsContent] = useState('');
     const [savingTerms, setSavingTerms] = useState(false);
@@ -34,6 +36,7 @@ export default function AdminDashboard() {
                     verified: data.students.filter(s => s.verified || s.isVerified).length,
                 });
                 setRegistrationClosed(Boolean(data.settings?.registration_closed));
+                setRevealSantas(Boolean(data.settings?.reveal_santas));
             } else {
                 console.error('Failed to fetch students:', data);
             }
@@ -105,6 +108,38 @@ export default function AdminDashboard() {
             alert('Connection error');
         } finally {
             setTogglingReg(false);
+        }
+    };
+
+    const toggleRevealSantas = async () => {
+        const nextReveal = !revealSantas;
+        const msg = nextReveal
+            ? 'Reveal every student’s Secret Santa on their dashboard? (Perform this after the final event day!)'
+            : 'Hide Secret Santas again from student dashboards?';
+        if (!window.confirm(msg)) return;
+
+        setTogglingReveal(true);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/toggle-reveal-santas`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ revealed: nextReveal }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setRevealSantas(Boolean(data.reveal_santas));
+                alert(data.message);
+            } else {
+                alert(data.message || 'Failed to update reveal status');
+            }
+        } catch {
+            alert('Connection error');
+        } finally {
+            setTogglingReveal(false);
         }
     };
 
@@ -239,6 +274,18 @@ export default function AdminDashboard() {
                                 : registrationClosed
                                     ? 'Reopen Registration (Closed)'
                                     : 'Stop Registration'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleRevealSantas}
+                            disabled={togglingReveal}
+                            className={`x8-btn x8-btn--sm x8-btn--block ${revealSantas ? 'x8-btn--night' : 'x8-btn--shine'}`}
+                        >
+                            {togglingReveal
+                                ? 'Updating...'
+                                : revealSantas
+                                    ? 'Hide Santas (Revealed)'
+                                    : 'Reveal Santas to All'}
                         </button>
                     </div>
                 </div>

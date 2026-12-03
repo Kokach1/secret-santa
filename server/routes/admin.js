@@ -5,6 +5,7 @@ const bcrypt = require('bcryptjs');
 const auth = require('../middleware/auth');
 const User = require('../models/User');
 const Settings = require('../models/Settings');
+const studentRoutes = require('./student');
 const { db } = require('../config/firebase');
 const { decryptAdminPayload } = require('../utils/adminCrypto');
 const {
@@ -241,6 +242,7 @@ router.post('/toggle-registration', auth(['admin']), async (req, res) => {
             { registration_closed: nextClosed },
             { upsert: true, new: true }
         );
+        studentRoutes.invalidateSettingsCache?.();
 
         res.json({
             registration_closed: Boolean(settings.registration_closed),
@@ -251,6 +253,33 @@ router.post('/toggle-registration', auth(['admin']), async (req, res) => {
     } catch (error) {
         console.error('[ADMIN] Toggle registration error:', error);
         res.status(500).json({ message: 'Failed to update registration status' });
+    }
+});
+
+// POST /admin/toggle-reveal-santas
+router.post('/toggle-reveal-santas', auth(['admin']), async (req, res) => {
+    try {
+        const current = await Settings.findOne({ key: 'global_config' });
+        const nextReveal = typeof req.body?.revealed === 'boolean'
+            ? req.body.revealed
+            : !Boolean(current?.reveal_santas);
+
+        const settings = await Settings.findOneAndUpdate(
+            { key: 'global_config' },
+            { reveal_santas: nextReveal },
+            { upsert: true, new: true }
+        );
+        studentRoutes.invalidateSettingsCache?.();
+
+        res.json({
+            reveal_santas: Boolean(settings.reveal_santas),
+            message: settings.reveal_santas
+                ? 'Secret Santas are now REVEALED to all students!'
+                : 'Secret Santas are now HIDDEN again.',
+        });
+    } catch (error) {
+        console.error('[ADMIN] Toggle reveal santas error:', error);
+        res.status(500).json({ message: 'Failed to update Santa reveal status' });
     }
 });
 
@@ -269,6 +298,7 @@ router.post('/update-settings', auth(['admin']), async (req, res) => {
             },
             { upsert: true, new: true }
         );
+        studentRoutes.invalidateSettingsCache?.();
         res.json({ message: 'Settings updated successfully', settings });
     } catch (error) {
         res.status(500).json({ message: 'Server error' });

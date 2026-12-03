@@ -19,6 +19,11 @@ async function getCachedSettings() {
     return cachedSettings;
 }
 
+function invalidateSettingsCache() {
+    cachedSettings = null;
+    cachedSettingsAt = 0;
+}
+
 function sanitizeUserForClient(userObj) {
     if (!userObj) return null;
     const { password, password_plain, ...safe } = userObj;
@@ -50,6 +55,7 @@ router.get('/me', auth(['student', 'admin']), async (req, res) => {
 
         const settings = await getCachedSettings();
         const mySanta = await User.findOne({ paired_to: req.user.userId });
+        const revealSantas = Boolean(settings?.reveal_santas);
 
         res.json({
             user,
@@ -58,10 +64,18 @@ router.get('/me', auth(['student', 'admin']), async (req, res) => {
                 registration_deadline: settings?.registration_deadline || null,
                 pairing_date: settings?.pairing_date || null,
                 gift_ready_deadline: settings?.gift_ready_deadline || null,
-                event_date: settings?.event_date || null
+                event_date: settings?.event_date || null,
+                reveal_santas: revealSantas,
             },
             pairing_done: settings?.pairing_done || false,
-            santa_progress: mySanta ? mySanta.progress : null
+            reveal_santas: revealSantas,
+            santa_progress: mySanta ? mySanta.progress : null,
+            my_santa: revealSantas && mySanta ? {
+                name: mySanta.name,
+                department: mySanta.department,
+                semester: mySanta.semester,
+                mobile: mySanta.mobile,
+            } : null,
         });
     } catch (error) {
         console.error('[STUDENT] /me error:', error.message);
@@ -110,5 +124,7 @@ router.post('/update-progress', auth(['student']), async (req, res) => {
         res.status(500).json({ message: 'Server error' });
     }
 });
+
+router.invalidateSettingsCache = invalidateSettingsCache;
 
 module.exports = router;
