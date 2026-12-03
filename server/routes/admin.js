@@ -228,6 +228,32 @@ router.post('/approve-student', auth(['admin']), async (req, res) => {
     }
 });
 
+// POST /admin/toggle-registration
+router.post('/toggle-registration', auth(['admin']), async (req, res) => {
+    try {
+        const current = await Settings.findOne({ key: 'global_config' });
+        const nextClosed = typeof req.body?.closed === 'boolean'
+            ? req.body.closed
+            : !Boolean(current?.registration_closed);
+
+        const settings = await Settings.findOneAndUpdate(
+            { key: 'global_config' },
+            { registration_closed: nextClosed },
+            { upsert: true, new: true }
+        );
+
+        res.json({
+            registration_closed: Boolean(settings.registration_closed),
+            message: settings.registration_closed
+                ? 'Registration is now CLOSED for new users.'
+                : 'Registration is now OPEN for new users.',
+        });
+    } catch (error) {
+        console.error('[ADMIN] Toggle registration error:', error);
+        res.status(500).json({ message: 'Failed to update registration status' });
+    }
+});
+
 // POST /admin/update-settings
 router.post('/update-settings', auth(['admin']), async (req, res) => {
     try {

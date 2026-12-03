@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Settings = require('../models/Settings');
 const { db } = require('../config/firebase');
 const firebaseAuth = require('../middleware/firebaseAuth');
 const { createRateLimiter } = require('../middleware/rateLimit');
@@ -53,13 +54,17 @@ router.get('/terms', async (req, res) => {
 // Returns non-sensitive dropdown options (departments & semesters) from active electoral roll
 router.get('/registration-options', async (req, res) => {
     try {
-        const config = await getElectoralConfig();
+        const [config, globalSettings] = await Promise.all([
+            getElectoralConfig(),
+            Settings.findOne({ key: 'global_config' }),
+        ]);
         const defaultDepartments = ['CE', 'CSA', 'CSB', 'EC', 'EEE', 'EL', 'MCA'];
         const defaultSemesters = ['S1', 'S3', 'S5', 'S7'];
 
         res.json({
             hasActiveList: Boolean(config.activeVersion),
             activeVersion: config.activeVersion || 0,
+            registrationClosed: Boolean(globalSettings?.registration_closed),
             departments: config.availableDepartments?.length ? config.availableDepartments : defaultDepartments,
             semesters: config.availableSemesters?.length ? config.availableSemesters : defaultSemesters,
         });
@@ -124,8 +129,18 @@ router.post('/google-session', firebaseAuth, async (req, res) => {
             });
         }
 
+        const globalSettings = await Settings.findOne({ key: 'global_config' });
+        if (globalSettings?.registration_closed) {
+            return res.status(403).json({
+                registered: false,
+                registrationClosed: true,
+                message: 'Registration is currently closed by the administrator. Only existing registered users can sign in.',
+            });
+        }
+
         return res.json({
             registered: false,
+            registrationClosed: false,
             authUser: {
                 uid,
                 email,
@@ -142,6 +157,17 @@ router.post('/google-session', firebaseAuth, async (req, res) => {
 // Step 3-6: Verify student identity against active electoral list in Firebase
 router.post('/verify-identity', firebaseAuth, verifyRateLimiter, async (req, res) => {
     try {
+        const globalSettings = await Settings.findOne({ key: 'global_config' });
+        if (globalSettings?.registration_closed) {
+            return res.status(403).json({
+                verified: false,
+                code: 'REGISTRATION_CLOSED',
+                status: 'REGISTRATION_CLOSED',
+                title: 'Registration Closed',
+                message: 'Registration has been closed by the administrator.',
+            });
+        }
+
         const { uid } = req.firebaseUser;
         const { name, department, semester, rollNumber, identifierEntered, gender, mobile } = req.body || {};
 
@@ -232,6 +258,18 @@ router.post('/verify-identity', firebaseAuth, verifyRateLimiter, async (req, res
 // Step 7-9: Atomically verify identity, claim electoral record, and persist student registration
 router.post('/complete-registration', firebaseAuth, verifyRateLimiter, async (req, res) => {
     try {
+        const globalSettings = await Settings.findOne({ key: 'global_config' });
+        if (globalSettings?.registration_closed) {
+            return res.status(403).json({
+                ok: false,
+                verified: false,
+                code: 'REGISTRATION_CLOSED',
+                status: 'REGISTRATION_CLOSED',
+                title: 'Registration Closed',
+                message: 'Registration has been closed by the administrator.',
+            });
+        }
+
         const { uid, email } = req.firebaseUser;
         const result = await completeRegistrationTransaction({
             uid,

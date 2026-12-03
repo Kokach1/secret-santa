@@ -25,6 +25,7 @@ export default function RegisterPage() {
     const [departments, setDepartments] = useState(DEFAULT_DEPARTMENTS);
     const [semesters, setSemesters] = useState(DEFAULT_SEMESTERS);
     const [hasActiveList, setHasActiveList] = useState(true);
+    const [registrationClosed, setRegistrationClosed] = useState(false);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -87,6 +88,9 @@ export default function RegisterPage() {
                 }
                 if (typeof data.hasActiveList === 'boolean') {
                     setHasActiveList(data.hasActiveList);
+                }
+                if (typeof data.registrationClosed === 'boolean') {
+                    setRegistrationClosed(data.registrationClosed);
                 }
             })
             .catch(() => {
@@ -325,6 +329,15 @@ export default function RegisterPage() {
                         <span>Secret Santa Student Registration</span>
                     </div>
 
+                    {registrationClosed && (
+                        <div className="x8-alert x8-alert--err mb-4">
+                            <div>
+                                <span className="x8-alert__title">Registration Closed</span>
+                                Registration has been closed by the administrator. Existing registered students can still sign in with their registered email.
+                            </div>
+                        </div>
+                    )}
+
                     {!hasActiveList && (
                         <div className="x8-alert x8-alert--warn mb-4">
                             <div>
@@ -519,7 +532,7 @@ export default function RegisterPage() {
                             {verificationState.status !== 'VERIFIED' ? (
                                 <button
                                     type="submit"
-                                    disabled={verificationState.status === 'verifying' || submitting}
+                                    disabled={verificationState.status === 'verifying' || submitting || registrationClosed}
                                     className="x8-btn x8-btn--green x8-btn--block"
                                 >
                                     {verificationState.status === 'verifying' ? 'Verifying...' : 'Verify Identity'}

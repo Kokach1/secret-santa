@@ -9,6 +9,8 @@ import { encryptAdminCredentials } from '../utils/adminCrypto';
 export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
     const [stats, setStats] = useState({ total: 0, approved: 0, verified: 0 });
+    const [registrationClosed, setRegistrationClosed] = useState(false);
+    const [togglingReg, setTogglingReg] = useState(false);
     const [termsOpen, setTermsOpen] = useState(false);
     const [termsContent, setTermsContent] = useState('');
     const [savingTerms, setSavingTerms] = useState(false);
@@ -31,6 +33,7 @@ export default function AdminDashboard() {
                     approved: data.students.filter(s => s.approved).length,
                     verified: data.students.filter(s => s.verified || s.isVerified).length,
                 });
+                setRegistrationClosed(Boolean(data.settings?.registration_closed));
             } else {
                 console.error('Failed to fetch students:', data);
             }
@@ -71,6 +74,38 @@ export default function AdminDashboard() {
         const data = await res.json();
         alert(data.message);
         fetchStudents();
+    };
+
+    const toggleRegistration = async () => {
+        const nextClosed = !registrationClosed;
+        const msg = nextClosed
+            ? 'Stop new registrations? Existing registered users will still be able to sign in and use the dashboard.'
+            : 'Reopen registration for new students?';
+        if (!window.confirm(msg)) return;
+
+        setTogglingReg(true);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/toggle-registration`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ closed: nextClosed }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setRegistrationClosed(Boolean(data.registration_closed));
+                alert(data.message);
+            } else {
+                alert(data.message || 'Failed to update registration status');
+            }
+        } catch {
+            alert('Connection error');
+        } finally {
+            setTogglingReg(false);
+        }
     };
 
     const openTermsModal = async () => {
@@ -185,13 +220,25 @@ export default function AdminDashboard() {
                         <span className="x8-stat__label">Electoral Verified</span>
                     </div>
 
-                    <div className="x8-card flex flex-col justify-center">
+                    <div className="x8-card flex flex-col justify-center gap-3">
                         <button
                             type="button"
                             onClick={triggerPairing}
                             className="x8-btn x8-btn--gold x8-btn--glow x8-btn--block"
                         >
                             Trigger Random Pairing
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleRegistration}
+                            disabled={togglingReg}
+                            className={`x8-btn x8-btn--sm x8-btn--block ${registrationClosed ? 'x8-btn--green' : 'x8-btn--night'}`}
+                        >
+                            {togglingReg
+                                ? 'Updating...'
+                                : registrationClosed
+                                    ? 'Reopen Registration (Closed)'
+                                    : 'Stop Registration'}
                         </button>
                     </div>
                 </div>
