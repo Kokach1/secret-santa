@@ -12,11 +12,11 @@ import './pixel-xmas/elements/02-backgrounds/bg-stars/bg-stars.css';
 import './pixel-xmas/elements/02-backgrounds/bg-snow/bg-snow.css';
 import './pixel-xmas/elements/02-backgrounds/bg-vignette/bg-vignette.css';
 
-// Buttons
-import './pixel-xmas/elements/03-buttons/btn-colors/btn-colors.css';
+// Buttons (btn-colors must load last so color modifiers override base .x8-btn)
 import './pixel-xmas/elements/03-buttons/btn-sizes/btn-sizes.css';
 import './pixel-xmas/elements/03-buttons/btn-sizes/btn-sizes.js';
 import './pixel-xmas/elements/03-buttons/btn-animated/btn-animated.css';
+import './pixel-xmas/elements/03-buttons/btn-colors/btn-colors.css';
 
 // Forms
 import './pixel-xmas/elements/04-forms/form-text-input/form-text-input.css';
@@ -25,11 +25,11 @@ import './pixel-xmas/elements/04-forms/form-textarea/form-textarea.css';
 import './pixel-xmas/elements/04-forms/form-dropzone/form-dropzone.css';
 import './pixel-xmas/elements/04-forms/form-dropzone/form-dropzone.js';
 
-// Cards
-import './pixel-xmas/elements/05-cards/card-variants/card-variants.css';
+// Cards (card-variants must load last so color variants override base .x8-card)
 import './pixel-xmas/elements/05-cards/card-header-band/card-header-band.css';
 import './pixel-xmas/elements/05-cards/card-header-band/card-header-band.js';
 import './pixel-xmas/elements/05-cards/card-gift/card-gift.css';
+import './pixel-xmas/elements/05-cards/card-variants/card-variants.css';
 import './pixel-xmas/elements/05-cards/card-window/card-window.css';
 import './pixel-xmas/elements/05-cards/card-stat/card-stat.css';
 

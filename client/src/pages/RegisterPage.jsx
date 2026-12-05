@@ -387,7 +387,7 @@ export default function RegisterPage() {
                     <form onSubmit={handleVerifyIdentity}>
                         {/* Read-only Email */}
                         <label className="x8-field" htmlFor="reg-email">
-                            <span className="x8-field__label">Email Address (Read-only)</span>
+                            <span className="x8-field__label">Email Address</span>
                             <input
                                 id="reg-email"
                                 type="email"
@@ -535,12 +535,6 @@ export default function RegisterPage() {
                                         >
                                             Edit Identifier
                                         </button>
-                                        <button
-                                            type="submit"
-                                            className="x8-btn x8-btn--sm x8-btn--night"
-                                        >
-                                            Retry Verification
-                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -596,7 +590,7 @@ export default function RegisterPage() {
                         </div>
                     </form>
 
-                    {/* Contact Admin on WhatsApp */}
+                    {/* Contact Admin */}
                     <div className="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <span className="x8-text-sm x8-muted">Need help verifying your details?</span>
                         <a
@@ -605,7 +599,7 @@ export default function RegisterPage() {
                             rel="noopener noreferrer"
                             className="x8-btn x8-btn--sm x8-btn--green"
                         >
-                            Contact Admin (WhatsApp)
+                            Contact Admin
                         </a>
                     </div>
                 </div>
