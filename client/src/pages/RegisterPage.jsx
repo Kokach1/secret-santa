@@ -341,14 +341,33 @@ export default function RegisterPage() {
                     </button>
                 </div>
 
-                {/* Progress Stepper */}
+                {/* Progress Stepper (4 stages) */}
                 <div className="x8-card py-4 px-3 sm:px-5">
                     <ol className="x8-stepper">
                         <li className="x8-step is-done">
                             <span className="x8-step__dot" />
                             <span className="x8-step__label">Google</span>
                         </li>
-                        <li className={`x8-step ${verificationState.status === 'VERIFIED' ? 'is-done' : 'is-current'}`}>
+                        <li
+                            className={`x8-step ${
+                                verificationState.status === 'VERIFIED' ||
+                                (formData.name && formData.department && formData.semester && formData.rollNumber && formData.identifierEntered && formData.gender && formData.mobile)
+                                    ? 'is-done'
+                                    : 'is-current'
+                            }`}
+                        >
+                            <span className="x8-step__dot" />
+                            <span className="x8-step__label">Details</span>
+                        </li>
+                        <li
+                            className={`x8-step ${
+                                verificationState.status === 'VERIFIED'
+                                    ? 'is-done'
+                                    : formData.name && formData.department && formData.semester && formData.rollNumber && formData.identifierEntered && formData.gender && formData.mobile
+                                        ? 'is-current'
+                                        : ''
+                            }`}
+                        >
                             <span className="x8-step__dot" />
                             <span className="x8-step__label">Verify</span>
                         </li>
