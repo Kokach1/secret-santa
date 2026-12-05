@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /history
+Allow: /terms
+Disallow: /admin/
+Disallow: /student/
+Disallow: /register
+
+Sitemap: https://secret-santav2.web.app/sitemap.xml
