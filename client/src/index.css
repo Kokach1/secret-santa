@@ -23,6 +23,20 @@
   color: var(--x8-ink) !important;
 }
 
+/* Ensure button & card color/gift modifiers always win over standalone element base resets */
+.x8 .x8-btn--green { --bg: var(--x8-green); --bg-hi: var(--x8-green-hi); --bg-lo: var(--x8-green-lo); --fg: var(--x8-white); }
+.x8 .x8-btn--gold  { --bg: var(--x8-gold);  --bg-hi: var(--x8-gold-hi);  --bg-lo: var(--x8-gold-lo);  --fg: var(--x8-ink); text-shadow: none; }
+.x8 .x8-btn--ice   { --bg: var(--x8-ice);   --bg-hi: var(--x8-ice-hi);   --bg-lo: var(--x8-ice-lo);   --fg: var(--x8-ink); text-shadow: none; }
+.x8 .x8-btn--night { --bg: var(--x8-night-700); --bg-hi: var(--x8-night-500); --bg-lo: var(--x8-night-900); --fg: var(--x8-white); }
+.x8 .x8-btn--white { --bg: var(--x8-cream); --bg-hi: var(--x8-white); --bg-lo: var(--x8-paper-lo); --fg: var(--x8-ink); text-shadow: none; }
+
+.x8 .x8-card--paper { --card-bg: var(--x8-cream); --card-fg: var(--x8-ink); }
+.x8 .x8-card--night { --card-bg: var(--x8-night-900); }
+.x8 .x8-card--red   { --card-bg: var(--x8-red); }
+.x8 .x8-card--green { --card-bg: var(--x8-green-lo); }
+.x8 .x8-card--gold  { --card-bg: var(--x8-gold); --card-fg: var(--x8-ink); }
+.x8 .x8-card.x8-card--gift { padding-top: 56px; }
+
 /* Santa Ho-Ho-Ho pop-in animation on Tic-Tac-Toe win */
 @keyframes santaSlideIn {
   0% {
