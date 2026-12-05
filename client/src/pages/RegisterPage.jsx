@@ -580,23 +580,27 @@ export default function RegisterPage() {
                         {/* Submit / Verify Actions */}
                         <div className="space-y-3 pt-2">
                             {verificationState.status !== 'VERIFIED' ? (
-                                <button
-                                    type="submit"
-                                    disabled={verificationState.status === 'verifying' || submitting || registrationClosed}
-                                    className="x8-btn x8-btn--green x8-btn--block"
-                                >
-                                    {verificationState.status === 'verifying' ? 'Verifying your identity...' : 'Verify Identity'}
-                                </button>
+                                <div className="flex justify-center">
+                                    <button
+                                        type="submit"
+                                        disabled={verificationState.status === 'verifying' || submitting || registrationClosed}
+                                        className="x8-btn x8-btn--green w-full sm:w-auto sm:min-w-[260px]"
+                                    >
+                                        {verificationState.status === 'verifying' ? 'Verifying your identity...' : 'Verify Identity'}
+                                    </button>
+                                </div>
                             ) : (
                                 <>
-                                    <button
-                                        type="button"
-                                        onClick={handleCompleteRegistration}
-                                        disabled={submitting}
-                                        className="x8-btn x8-btn--gold x8-btn--glow x8-btn--block"
-                                    >
-                                        {submitting ? 'Joining...' : 'Confirm & Join Secret Santa'}
-                                    </button>
+                                    <div className="flex justify-center">
+                                        <button
+                                            type="button"
+                                            onClick={handleCompleteRegistration}
+                                            disabled={submitting}
+                                            className="x8-btn x8-btn--gold x8-btn--glow w-full sm:w-auto sm:min-w-[280px]"
+                                        >
+                                            {submitting ? 'Joining...' : 'Confirm & Join Secret Santa'}
+                                        </button>
+                                    </div>
                                     <p className="text-center x8-text-sm">
                                         By clicking Confirm &amp; Join Secret Santa, you agree to our{' '}
                                         <Link to="/terms" className="x8-link">

@@ -127,7 +127,7 @@ export default function AdminLoginPage() {
                                 type="button"
                                 onClick={handleGoogleStep}
                                 disabled={loading || !isFirebaseConfigured}
-                                className="x8-btn x8-btn--white x8-btn--block flex items-center justify-center gap-2 sm:gap-3"
+                                className="x8-btn x8-btn--white w-full sm:w-auto mx-auto flex items-center justify-center gap-2 sm:gap-3"
                             >
                                 <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
@@ -171,13 +171,15 @@ export default function AdminLoginPage() {
                                 </div>
                             )}
 
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="x8-btn x8-btn--gold x8-btn--block"
-                            >
-                                {loading ? 'Unlocking...' : 'Unlock Admin'}
-                            </button>
+                            <div className="flex justify-center">
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="x8-btn x8-btn--gold w-full sm:w-auto sm:min-w-[220px]"
+                                >
+                                    {loading ? 'Unlocking...' : 'Unlock Admin'}
+                                </button>
+                            </div>
                         </form>
                     )}
 

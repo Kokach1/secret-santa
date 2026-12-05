@@ -212,8 +212,8 @@ export default function ElectoralImportSection() {
                             <span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-green-hi)' }}>{active.activeTotalRecords}</span>
                             <span className="x8-stat__label">Records</span>
                         </div>
-                        <div className="x8-px p-3 col-span-1 sm:col-span-2 flex flex-col justify-center gap-1" style={{ '--bd': 'var(--x8-night-600)', background: 'var(--x8-night-900)' }}>
-                            <span className="x8-h4" style={{ color: 'var(--x8-gold)' }}>File: {active.activeFileName}</span>
+                        <div className="x8-px p-3 col-span-1 sm:col-span-2 flex flex-col justify-center gap-1 min-w-0" style={{ '--bd': 'var(--x8-night-600)', background: 'var(--x8-night-900)' }}>
+                            <span className="x8-h4 break-words" style={{ color: 'var(--x8-gold)' }}>File: {active.activeFileName}</span>
                             <span className="x8-text-sm x8-muted">Activated: {formatTimestamp(active.activeActivatedAt || active.activeUploadedAt)}</span>
                         </div>
                     </div>
@@ -237,13 +237,15 @@ export default function ElectoralImportSection() {
                             />
                         </label>
 
-                        <button
-                            type="submit"
-                            disabled={uploading || !selectedFile}
-                            className="x8-btn x8-btn--green x8-btn--block"
-                        >
-                            {uploading ? 'Parsing Excel...' : 'Upload & Preview'}
-                        </button>
+                        <div className="flex justify-end">
+                            <button
+                                type="submit"
+                                disabled={uploading || !selectedFile}
+                                className="x8-btn x8-btn--green w-full sm:w-auto sm:min-w-[240px]"
+                            >
+                                {uploading ? 'Parsing Excel...' : 'Upload & Preview'}
+                            </button>
+                        </div>
                     </form>
                 )}
 
@@ -297,7 +299,7 @@ export default function ElectoralImportSection() {
                             <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-green-hi)' }}>{preview.summary.validRows}</span><span className="x8-stat__label">Valid</span></div>
                             <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-gold)' }}>{preview.summary.duplicateRows}</span><span className="x8-stat__label">Duplicates</span></div>
                             <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-red-hi)' }}>{preview.summary.missingFieldRows}</span><span className="x8-stat__label">Missing</span></div>
-                            <div className="x8-stat py-2"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-red-hi)' }}>{preview.summary.invalidRows}</span><span className="x8-stat__label">Invalid</span></div>
+                            <div className="x8-stat py-2 col-span-2 sm:col-span-1"><span className="x8-stat__value" style={{ fontSize: '18px', color: 'var(--x8-red-hi)' }}>{preview.summary.invalidRows}</span><span className="x8-stat__label">Invalid</span></div>
                         </div>
 
                         {/* Flagged Rows */}
@@ -307,9 +309,9 @@ export default function ElectoralImportSection() {
                                     <span className="x8-alert__title">Flagged Rows ({preview.issues.length})</span>
                                     <div className="max-h-36 overflow-y-auto space-y-1 text-base">
                                         {preview.issues.map((issue, idx) => (
-                                            <div key={idx} className="flex justify-between gap-2 border-b border-white/10 pb-1">
+                                            <div key={idx} className="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-1">
                                                 <span>Row {issue.rowNumber} ({issue.type}): {issue.reason}</span>
-                                                <span>{issue.identifier}</span>
+                                                <span className="font-mono">{issue.identifier}</span>
                                             </div>
                                         ))}
                                     </div>

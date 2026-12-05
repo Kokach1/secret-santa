@@ -25,6 +25,18 @@ export default function AdminDashboard() {
     const [togglingReg, setTogglingReg] = useState(false);
     const [revealSantas, setRevealSantas] = useState(false);
     const [togglingReveal, setTogglingReveal] = useState(false);
+    const [pairingLoading, setPairingLoading] = useState(false);
+    const [deletingId, setDeletingId] = useState('');
+    const [savingTimeline, setSavingTimeline] = useState(false);
+    const [timelineMessage, setTimelineMessage] = useState('');
+    const [refreshing, setRefreshing] = useState(false);
+
+    // Client-side search & filters for Registered Students & Pairing List
+    const [studentSearch, setStudentSearch] = useState('');
+    const [deptFilter, setDeptFilter] = useState('ALL');
+    const [statusFilter, setStatusFilter] = useState('ALL');
+    const [pairingSearch, setPairingSearch] = useState('');
+    const [pairingFilter, setPairingFilter] = useState('ALL');
 
     // Controlled Event Timeline fields (loads existing preset settings)
     const [timeline, setTimeline] = useState({
@@ -34,7 +46,7 @@ export default function AdminDashboard() {
         event_date: '',
     });
 
-    // Manual Drag & Drop Pairing state: Map-like array { giverId -> receiverId }
+    // Manual Drag & Drop Pairing state: Map-like object { giverId -> receiverId }
     const [draftPairingMap, setDraftPairingMap] = useState({});
     const [pairingDirty, setPairingDirty] = useState(false);
     const [savingPairings, setSavingPairings] = useState(false);
@@ -49,6 +61,7 @@ export default function AdminDashboard() {
     const [savingPassword, setSavingPassword] = useState(false);
 
     const fetchStudents = async () => {
+        setRefreshing(true);
         try {
             const token = localStorage.getItem('token');
             const res = await fetch(`${API_URL}/admin/students`, {
@@ -89,6 +102,8 @@ export default function AdminDashboard() {
         } catch (error) {
             console.error('Dashboard Load Error:', error);
             alert('Failed to load dashboard data. Please check connection.');
+        } finally {
+            setRefreshing(false);
         }
     };
 
@@ -102,11 +117,80 @@ export default function AdminDashboard() {
         return m;
     }, [students]);
 
+    const receiverSet = useMemo(
+        () => new Set(Object.values(draftPairingMap).filter(Boolean)),
+        [draftPairingMap]
+    );
+
+    const pairedCount = useMemo(
+        () => Object.values(draftPairingMap).filter(Boolean).length,
+        [draftPairingMap]
+    );
+
     // Students who currently have no Santa giving to them OR no Child assigned to them
-    const unpairedStudents = useMemo(() => {
-        const assignedAsReceiver = new Set(Object.values(draftPairingMap).filter(Boolean));
-        return students.filter((s) => !draftPairingMap[s._id] || !assignedAsReceiver.has(s._id));
-    }, [students, draftPairingMap]);
+    const unpairedStudents = useMemo(
+        () => students.filter((s) => !draftPairingMap[s._id] || !receiverSet.has(s._id)),
+        [students, draftPairingMap, receiverSet]
+    );
+
+    const departmentsList = useMemo(() => {
+        const depts = new Set();
+        students.forEach((s) => {
+            if (s.department) depts.add(s.department);
+        });
+        return Array.from(depts).sort();
+    }, [students]);
+
+    const filteredStudents = useMemo(() => {
+        const q = studentSearch.trim().toLowerCase();
+        return students.filter((s) => {
+            if (deptFilter !== 'ALL' && s.department !== deptFilter) return false;
+            const isVerified = Boolean(s.verified || s.isVerified);
+            if (statusFilter === 'VERIFIED' && !isVerified) return false;
+            if (statusFilter === 'PENDING' && isVerified) return false;
+            if (statusFilter === 'UNPAIRED' && draftPairingMap[s._id] && receiverSet.has(s._id)) return false;
+            if (!q) return true;
+            return (
+                (s.name || '').toLowerCase().includes(q) ||
+                (s.email || '').toLowerCase().includes(q) ||
+                (s.identifierEntered || '').toLowerCase().includes(q) ||
+                String(s.rollNumber || '').toLowerCase().includes(q) ||
+                (s.mobile || '').toLowerCase().includes(q)
+            );
+        });
+    }, [students, studentSearch, deptFilter, statusFilter, draftPairingMap, receiverSet]);
+
+    const filteredPairingGivers = useMemo(() => {
+        const q = pairingSearch.trim().toLowerCase();
+        return students.filter((giver) => {
+            const receiverId = draftPairingMap[giver._id];
+            const receiver = receiverId ? studentById.get(receiverId) : null;
+            if (pairingFilter === 'UNPAIRED' && receiverId && receiverSet.has(giver._id)) {
+                return false;
+            }
+            if (!q) return true;
+            return (
+                (giver.name || '').toLowerCase().includes(q) ||
+                (giver.email || '').toLowerCase().includes(q) ||
+                (giver.department || '').toLowerCase().includes(q) ||
+                (receiver?.name || '').toLowerCase().includes(q) ||
+                (receiver?.department || '').toLowerCase().includes(q)
+            );
+        });
+    }, [students, pairingSearch, pairingFilter, draftPairingMap, studentById, receiverSet]);
+
+    const discardPairingChanges = () => {
+        const initialMap = {};
+        students.forEach((s) => {
+            if (s.paired_to?._id) {
+                initialMap[s._id] = s.paired_to._id;
+            }
+        });
+        setDraftPairingMap(initialMap);
+        setPairingDirty(false);
+        setSelectedTouchStudent(null);
+        setDragItem(null);
+    };
 
     const applyReceiverDrop = (targetGiverId, draggedStudentId, fromGiverId = null) => {
         if (!targetGiverId || !draggedStudentId) return;
@@ -178,30 +262,42 @@ export default function AdminDashboard() {
     const deleteStudent = async (id) => {
         if (!window.confirm('Are you sure you want to remove this student? This will also release their electoral claim.')) return;
 
-        const token = localStorage.getItem('token');
-        const res = await fetch(`${API_URL}/admin/student/${id}`, {
-            method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
+        setDeletingId(id);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/student/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
 
-        if (res.ok) {
-            fetchStudents();
-        } else {
-            alert('Failed to delete student');
+            if (res.ok) {
+                await fetchStudents();
+            } else {
+                alert('Failed to delete student');
+            }
+        } finally {
+            setDeletingId('');
         }
     };
 
     const triggerPairing = async () => {
         if (!window.confirm('Are you sure? This will SHUFFLE and RE-ASSIGN all Santas. Previous pairings will be overwritten.')) return;
 
-        const token = localStorage.getItem('token');
-        const res = await fetch(`${API_URL}/admin/pair-students`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        alert(data.message);
-        fetchStudents();
+        setPairingLoading(true);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/pair-students`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            alert(data.message);
+            await fetchStudents();
+        } catch {
+            alert('Failed to run pairing');
+        } finally {
+            setPairingLoading(false);
+        }
     };
 
     const toggleRegistration = async () => {
@@ -346,74 +442,109 @@ export default function AdminDashboard() {
         <div className="min-h-screen flex flex-col justify-between">
             <ChristmasHeader user={{ name: 'Admin', role: 'admin' }} />
 
-            <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-6 sm:space-y-8">
-                {/* Quick Admin Toolbar */}
-                <div className="flex flex-wrap justify-end gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setPasswordOpen(true)}
-                        className="x8-btn x8-btn--sm x8-btn--night"
-                    >
-                        Change PIN
-                    </button>
-                    <button
-                        type="button"
-                        onClick={openTermsModal}
-                        className="x8-btn x8-btn--sm x8-btn--night"
-                    >
-                        T&amp;C
-                    </button>
+            <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-5 sm:space-y-6">
+                {/* 4 Balanced Overview Stat Cards */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div className="x8-stat py-3 sm:py-4">
+                        <span className="x8-stat__value">{stats.total}</span>
+                        <span className="x8-stat__label">Registered</span>
+                    </div>
+
+                    <div className="x8-stat py-3 sm:py-4">
+                        <span className="x8-stat__value" style={{ color: 'var(--x8-green-hi)' }}>{stats.verified}</span>
+                        <span className="x8-stat__label">Verified</span>
+                    </div>
+
+                    <div className="x8-stat py-3 sm:py-4">
+                        <span className="x8-stat__value" style={{ color: 'var(--x8-gold)' }}>{pairedCount}</span>
+                        <span className="x8-stat__label">Paired</span>
+                    </div>
+
+                    <div className="x8-stat py-3 sm:py-4">
+                        <span className="x8-stat__value" style={{ color: unpairedStudents.length > 0 ? 'var(--x8-red-hi)' : 'var(--x8-ice)' }}>
+                            {unpairedStudents.length}
+                        </span>
+                        <span className="x8-stat__label">Unpaired</span>
+                    </div>
                 </div>
 
-                {/* Electoral Roll Management Section */}
-                <ElectoralImportSection />
-
-                {/* Stats + Pairing Controls */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                    <div className="x8-stat">
-                        <span className="x8-stat__value">{stats.total}</span>
-                        <span className="x8-stat__label">Registered Students</span>
+                {/* Unified Admin Control Center */}
+                <div className="x8-card">
+                    <div className="x8-card__head x8-card__head--gold flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                            <PixelSprite name="star" scale={2} />
+                            <span>Admin Controls</span>
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className={`x8-badge ${registrationClosed ? 'x8-badge--red' : 'x8-badge--green'}`}>
+                                {registrationClosed ? 'Reg: Closed' : 'Reg: Open'}
+                            </span>
+                            <span className={`x8-badge ${revealSantas ? 'x8-badge--green' : 'x8-badge--night'}`}>
+                                {revealSantas ? 'Reveal: Live' : 'Reveal: Hidden'}
+                            </span>
+                        </div>
                     </div>
 
-                    <div className="x8-stat">
-                        <span className="x8-stat__value" style={{ color: 'var(--x8-green-hi)' }}>{stats.verified}</span>
-                        <span className="x8-stat__label">Electoral Verified</span>
-                    </div>
-
-                    <div className="x8-card flex flex-col justify-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                         <button
                             type="button"
                             onClick={triggerPairing}
-                            className="x8-btn x8-btn--gold x8-btn--glow x8-btn--block"
+                            disabled={pairingLoading}
+                            className="x8-btn x8-btn--gold x8-btn--glow w-full sm:w-auto"
                         >
-                            Trigger Random Pairing
+                            {pairingLoading ? 'Shuffling...' : 'Trigger Random Pairing'}
                         </button>
                         <button
                             type="button"
                             onClick={toggleRegistration}
                             disabled={togglingReg}
-                            className={`x8-btn x8-btn--sm x8-btn--block ${registrationClosed ? 'x8-btn--green' : 'x8-btn--night'}`}
+                            className={`x8-btn x8-btn--sm w-full sm:w-auto ${registrationClosed ? 'x8-btn--green' : 'x8-btn--night'}`}
                         >
                             {togglingReg
                                 ? 'Updating...'
                                 : registrationClosed
-                                    ? 'Reopen Registration (Closed)'
+                                    ? 'Reopen Registration'
                                     : 'Stop Registration'}
                         </button>
                         <button
                             type="button"
                             onClick={toggleRevealSantas}
                             disabled={togglingReveal}
-                            className={`x8-btn x8-btn--sm x8-btn--block ${revealSantas ? 'x8-btn--night' : 'x8-btn--shine'}`}
+                            className={`x8-btn x8-btn--sm w-full sm:w-auto ${revealSantas ? 'x8-btn--night' : 'x8-btn--shine'}`}
                         >
                             {togglingReveal
                                 ? 'Updating...'
                                 : revealSantas
-                                    ? 'Hide Santas (Revealed)'
+                                    ? 'Hide Santas'
                                     : 'Reveal Santas to All'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setPasswordOpen(true)}
+                            className="x8-btn x8-btn--sm x8-btn--night w-full sm:w-auto"
+                        >
+                            Change PIN
+                        </button>
+                        <button
+                            type="button"
+                            onClick={openTermsModal}
+                            className="x8-btn x8-btn--sm x8-btn--night w-full sm:w-auto"
+                        >
+                            Edit T&amp;C
+                        </button>
+                        <button
+                            type="button"
+                            onClick={fetchStudents}
+                            disabled={refreshing}
+                            className="x8-btn x8-btn--sm x8-btn--night w-full sm:w-auto sm:ml-auto"
+                        >
+                            {refreshing ? 'Refreshing...' : 'Refresh'}
                         </button>
                     </div>
                 </div>
+
+                {/* Electoral Roll Management Section */}
+                <ElectoralImportSection />
 
                 {/* Event Timeline Settings (Controlled inputs reflecting saved preset dates) */}
                 <div className="x8-card">
@@ -424,13 +555,25 @@ export default function AdminDashboard() {
                     <form
                         onSubmit={async (e) => {
                             e.preventDefault();
-                            const token = localStorage.getItem('token');
-                            const res = await fetch(`${API_URL}/admin/update-settings`, {
-                                method: 'POST',
-                                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                                body: JSON.stringify(timeline)
-                            });
-                            if (res.ok) alert('Dates Updated!');
+                            setSavingTimeline(true);
+                            setTimelineMessage('');
+                            try {
+                                const token = localStorage.getItem('token');
+                                const res = await fetch(`${API_URL}/admin/update-settings`, {
+                                    method: 'POST',
+                                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(timeline)
+                                });
+                                if (res.ok) {
+                                    setTimelineMessage('Dates saved!');
+                                } else {
+                                    alert('Failed to update timeline dates.');
+                                }
+                            } catch {
+                                alert('Connection error while saving timeline.');
+                            } finally {
+                                setSavingTimeline(false);
+                            }
                         }}
                         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
                     >
@@ -474,23 +617,68 @@ export default function AdminDashboard() {
                                 className="x8-input"
                             />
                         </label>
-                        <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex justify-end">
-                            <button type="submit" className="x8-btn x8-btn--green w-full sm:w-auto">
-                                Save Timeline
+                        <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-end gap-3">
+                            {timelineMessage && (
+                                <span className="text-base" style={{ color: 'var(--x8-green-hi)' }}>
+                                    {timelineMessage}
+                                </span>
+                            )}
+                            <button type="submit" disabled={savingTimeline} className="x8-btn x8-btn--green w-full sm:w-auto">
+                                {savingTimeline ? 'Saving...' : 'Save Timeline'}
                             </button>
                         </div>
                     </form>
                 </div>
 
                 {/* Registered Students Table */}
-                <div className="x8-card">
-                    <div className="x8-card__head x8-card__head--green">
-                        <PixelSprite name="santa" scale={2} />
-                        <span>Registered Students</span>
+                <div className="x8-card space-y-4">
+                    <div className="x8-card__head x8-card__head--green flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                            <PixelSprite name="santa" scale={2} />
+                            <span>Registered Students</span>
+                        </span>
+                        <span className="x8-badge x8-badge--night">
+                            {filteredStudents.length} / {students.length}
+                        </span>
                     </div>
 
-                    {students.length > 0 ? (
-                        <div className="x8-table-wrap">
+                    {students.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input
+                                type="search"
+                                value={studentSearch}
+                                onChange={(e) => setStudentSearch(e.target.value)}
+                                placeholder="Search name, email, roll, ID..."
+                                className="x8-input"
+                                aria-label="Search registered students"
+                            />
+                            <select
+                                value={deptFilter}
+                                onChange={(e) => setDeptFilter(e.target.value)}
+                                className="x8-select"
+                                aria-label="Filter by department"
+                            >
+                                <option value="ALL">All Departments</option>
+                                {departmentsList.map((d) => (
+                                    <option key={d} value={d}>{d}</option>
+                                ))}
+                            </select>
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                className="x8-select"
+                                aria-label="Filter by status"
+                            >
+                                <option value="ALL">All Statuses</option>
+                                <option value="VERIFIED">Verified Only</option>
+                                <option value="PENDING">Pending Only</option>
+                                <option value="UNPAIRED">Unpaired Only</option>
+                            </select>
+                        </div>
+                    )}
+
+                    {filteredStudents.length > 0 ? (
+                        <div className="x8-table-wrap max-h-[460px] overflow-y-auto">
                             <table className="x8-table">
                                 <thead>
                                     <tr>
@@ -504,30 +692,31 @@ export default function AdminDashboard() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {students.map(student => (
+                                    {filteredStudents.map(student => (
                                         <tr key={student._id}>
-                                            <td>{student.name || 'No Name'}</td>
+                                            <td className="whitespace-nowrap">{student.name || 'No Name'}</td>
                                             <td>{student.email}</td>
-                                            <td>
+                                            <td className="whitespace-nowrap">
                                                 {student.rollNumber ? `#${student.rollNumber}` : '-'}
                                                 {student.identifierEntered ? ` • ${student.identifierEntered}` : ''}
                                             </td>
-                                            <td>{student.department || '-'} / {student.semester || '-'}</td>
-                                            <td>{student.mobile || '-'}</td>
-                                            <td>
+                                            <td className="whitespace-nowrap">{student.department || '-'} / {student.semester || '-'}</td>
+                                            <td className="whitespace-nowrap">{student.mobile || '-'}</td>
+                                            <td className="whitespace-nowrap">
                                                 {student.verified || student.isVerified ? (
                                                     <span className="x8-badge x8-badge--green">Verified</span>
                                                 ) : (
                                                     <span className="x8-badge x8-badge--red">Pending</span>
                                                 )}
                                             </td>
-                                            <td>
+                                            <td className="whitespace-nowrap">
                                                 <button
                                                     type="button"
+                                                    disabled={deletingId === student._id}
                                                     onClick={() => deleteStudent(student._id)}
                                                     className="x8-btn x8-btn--sm"
                                                 >
-                                                    Remove
+                                                    {deletingId === student._id ? 'Removing...' : 'Remove'}
                                                 </button>
                                             </td>
                                         </tr>
@@ -536,7 +725,9 @@ export default function AdminDashboard() {
                             </table>
                         </div>
                     ) : (
-                        <div className="text-center py-6 x8-muted">No students registered yet.</div>
+                        <div className="text-center py-6 x8-muted">
+                            {students.length > 0 ? 'No students match the current filter.' : 'No students registered yet.'}
+                        </div>
                     )}
                 </div>
 
@@ -549,14 +740,24 @@ export default function AdminDashboard() {
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                             {pairingDirty && (
-                                <button
-                                    type="button"
-                                    onClick={saveManualPairings}
-                                    disabled={savingPairings}
-                                    className="x8-btn x8-btn--sm x8-btn--green"
-                                >
-                                    {savingPairings ? 'Saving...' : 'Save Manual Pairings'}
-                                </button>
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={discardPairingChanges}
+                                        disabled={savingPairings}
+                                        className="x8-btn x8-btn--sm x8-btn--night"
+                                    >
+                                        Discard
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={saveManualPairings}
+                                        disabled={savingPairings}
+                                        className="x8-btn x8-btn--sm x8-btn--green"
+                                    >
+                                        {savingPairings ? 'Saving...' : 'Save Manual Pairings'}
+                                    </button>
+                                </>
                             )}
                         </div>
                     </div>
@@ -565,8 +766,30 @@ export default function AdminDashboard() {
                         Drag any Child (Receiver) or Unpaired student onto a Santa slot to swap or assign. (On touchscreens, tap a student chip then tap a Santa slot.)
                     </p>
 
-                    {students.length > 0 ? (
-                        <div className="x8-table-wrap">
+                    {students.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input
+                                type="search"
+                                value={pairingSearch}
+                                onChange={(e) => setPairingSearch(e.target.value)}
+                                placeholder="Filter Santa or Child by name / dept..."
+                                className="x8-input"
+                                aria-label="Search pairing list"
+                            />
+                            <select
+                                value={pairingFilter}
+                                onChange={(e) => setPairingFilter(e.target.value)}
+                                className="x8-select"
+                                aria-label="Filter pairing list status"
+                            >
+                                <option value="ALL">All Pairing Slots ({students.length})</option>
+                                <option value="UNPAIRED">Needs Pairing ({unpairedStudents.length})</option>
+                            </select>
+                        </div>
+                    )}
+
+                    {filteredPairingGivers.length > 0 ? (
+                        <div className="x8-table-wrap max-h-[460px] overflow-y-auto">
                             <table className="x8-table">
                                 <thead>
                                     <tr>
@@ -575,7 +798,7 @@ export default function AdminDashboard() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {students.map((giver) => {
+                                    {filteredPairingGivers.map((giver) => {
                                         const receiverId = draftPairingMap[giver._id];
                                         const receiver = receiverId ? studentById.get(receiverId) : null;
                                         return (
@@ -649,12 +872,14 @@ export default function AdminDashboard() {
                             </table>
                         </div>
                     ) : (
-                        <div className="text-center py-6 x8-muted">No students registered yet.</div>
+                        <div className="text-center py-6 x8-muted">
+                            {students.length > 0 ? 'No pairing rows match the current filter.' : 'No students registered yet.'}
+                        </div>
                     )}
 
                     {/* Unpaired Students List */}
                     <div className="x8-px p-4 space-y-3" style={{ '--bd': 'var(--x8-night-600)', background: 'var(--x8-night-900)' }}>
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="x8-h4" style={{ color: 'var(--x8-gold)', marginBottom: 0 }}>
                                 Unpaired Students ({unpairedStudents.length})
                             </h3>
@@ -663,7 +888,7 @@ export default function AdminDashboard() {
                             <div className="flex flex-wrap gap-2">
                                 {unpairedStudents.map((u) => {
                                     const hasChild = Boolean(draftPairingMap[u._id]);
-                                    const hasSanta = Object.values(draftPairingMap).includes(u._id);
+                                    const hasSanta = receiverSet.has(u._id);
                                     const statusLabel = !hasChild && !hasSanta
                                         ? 'No Santa & No Child'
                                         : !hasChild
@@ -697,6 +922,27 @@ export default function AdminDashboard() {
                             </p>
                         )}
                     </div>
+
+                    {pairingDirty && (
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
+                            <button
+                                type="button"
+                                onClick={discardPairingChanges}
+                                disabled={savingPairings}
+                                className="x8-btn x8-btn--sm x8-btn--night"
+                            >
+                                Discard Changes
+                            </button>
+                            <button
+                                type="button"
+                                onClick={saveManualPairings}
+                                disabled={savingPairings}
+                                className="x8-btn x8-btn--sm x8-btn--green"
+                            >
+                                {savingPairings ? 'Saving...' : 'Save Manual Pairings'}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </main>
 

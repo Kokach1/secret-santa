@@ -268,13 +268,15 @@ export default function StudentDashboard() {
                                     </div>
 
                                     {user.santa_progress.gift_delivered && (
-                                        <button
-                                            type="button"
-                                            onClick={() => updateProgress('gift_received')}
-                                            className={`x8-btn x8-btn--block ${user.progress?.gift_received ? 'x8-btn--green' : 'x8-btn--gold'}`}
-                                        >
-                                            {user.progress?.gift_received ? 'Received Confirmed!' : 'Confirm I Received It'}
-                                        </button>
+                                        <div className="flex justify-center">
+                                            <button
+                                                type="button"
+                                                onClick={() => updateProgress('gift_received')}
+                                                className={`x8-btn w-full sm:w-auto ${user.progress?.gift_received ? 'x8-btn--green' : 'x8-btn--gold'}`}
+                                            >
+                                                {user.progress?.gift_received ? 'Received Confirmed!' : 'Confirm I Received It'}
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
                             ) : (
