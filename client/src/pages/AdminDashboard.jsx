@@ -1,10 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import API_URL from '../config';
 import ChristmasHeader from '../components/ChristmasHeader';
 import ElectoralImportSection from '../components/ElectoralImportSection';
 import SiteFooter from '../components/SiteFooter';
 import PixelSprite from '../components/PixelSprite';
 import { encryptAdminCredentials } from '../utils/adminCrypto';
+
+function toDatetimeLocalValue(val) {
+    if (!val) return '';
+    // Keep YYYY-MM-DDTHH:mm directly if already formatted, otherwise parse
+    if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val)) {
+        return val.slice(0, 16);
+    }
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
@@ -13,6 +25,22 @@ export default function AdminDashboard() {
     const [togglingReg, setTogglingReg] = useState(false);
     const [revealSantas, setRevealSantas] = useState(false);
     const [togglingReveal, setTogglingReveal] = useState(false);
+
+    // Controlled Event Timeline fields (loads existing preset settings)
+    const [timeline, setTimeline] = useState({
+        registration_deadline: '',
+        pairing_date: '',
+        gift_ready_deadline: '',
+        event_date: '',
+    });
+
+    // Manual Drag & Drop Pairing state: Map-like array { giverId -> receiverId }
+    const [draftPairingMap, setDraftPairingMap] = useState({});
+    const [pairingDirty, setPairingDirty] = useState(false);
+    const [savingPairings, setSavingPairings] = useState(false);
+    const [dragItem, setDragItem] = useState(null); // { studentId, fromGiverId | null }
+    const [selectedTouchStudent, setSelectedTouchStudent] = useState(null);
+
     const [termsOpen, setTermsOpen] = useState(false);
     const [termsContent, setTermsContent] = useState('');
     const [savingTerms, setSavingTerms] = useState(false);
@@ -37,6 +65,24 @@ export default function AdminDashboard() {
                 });
                 setRegistrationClosed(Boolean(data.settings?.registration_closed));
                 setRevealSantas(Boolean(data.settings?.reveal_santas));
+
+                if (data.settings) {
+                    setTimeline({
+                        registration_deadline: toDatetimeLocalValue(data.settings.registration_deadline),
+                        pairing_date: toDatetimeLocalValue(data.settings.pairing_date),
+                        gift_ready_deadline: toDatetimeLocalValue(data.settings.gift_ready_deadline),
+                        event_date: toDatetimeLocalValue(data.settings.event_date),
+                    });
+                }
+
+                const initialMap = {};
+                data.students.forEach((s) => {
+                    if (s.paired_to?._id) {
+                        initialMap[s._id] = s.paired_to._id;
+                    }
+                });
+                setDraftPairingMap(initialMap);
+                setPairingDirty(false);
             } else {
                 console.error('Failed to fetch students:', data);
             }
@@ -49,6 +95,85 @@ export default function AdminDashboard() {
     useEffect(() => {
         fetchStudents();
     }, []);
+
+    const studentById = useMemo(() => {
+        const m = new Map();
+        students.forEach((s) => m.set(s._id, s));
+        return m;
+    }, [students]);
+
+    // Students who currently have no Santa giving to them OR no Child assigned to them
+    const unpairedStudents = useMemo(() => {
+        const assignedAsReceiver = new Set(Object.values(draftPairingMap).filter(Boolean));
+        return students.filter((s) => !draftPairingMap[s._id] || !assignedAsReceiver.has(s._id));
+    }, [students, draftPairingMap]);
+
+    const applyReceiverDrop = (targetGiverId, draggedStudentId, fromGiverId = null) => {
+        if (!targetGiverId || !draggedStudentId) return;
+        if (targetGiverId === draggedStudentId) {
+            alert('A student cannot be paired to themselves.');
+            return;
+        }
+
+        setDraftPairingMap((prev) => {
+            const next = { ...prev };
+            const existingTargetReceiver = next[targetGiverId] || null;
+
+            // If dragged from another Santa slot, swap if possible (preventing self-pair on source)
+            if (fromGiverId && fromGiverId !== targetGiverId) {
+                if (existingTargetReceiver && existingTargetReceiver !== fromGiverId) {
+                    next[fromGiverId] = existingTargetReceiver;
+                } else {
+                    delete next[fromGiverId];
+                }
+            }
+
+            next[targetGiverId] = draggedStudentId;
+            return next;
+        });
+        setPairingDirty(true);
+        setSelectedTouchStudent(null);
+        setDragItem(null);
+    };
+
+    const unpairGiver = (giverId) => {
+        setDraftPairingMap((prev) => {
+            const next = { ...prev };
+            delete next[giverId];
+            return next;
+        });
+        setPairingDirty(true);
+    };
+
+    const saveManualPairings = async () => {
+        setSavingPairings(true);
+        try {
+            const pairings = Object.entries(draftPairingMap)
+                .filter(([, receiverId]) => Boolean(receiverId))
+                .map(([giverId, receiverId]) => ({ giverId, receiverId }));
+
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/admin/update-pairings`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ pairings }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'Pairings saved!');
+                await fetchStudents();
+            } else {
+                alert(data.message || 'Failed to save pairings');
+            }
+        } catch {
+            alert('Connection error while saving pairings');
+        } finally {
+            setSavingPairings(false);
+        }
+    };
 
     const deleteStudent = async (id) => {
         if (!window.confirm('Are you sure you want to remove this student? This will also release their electoral claim.')) return;
@@ -290,7 +415,7 @@ export default function AdminDashboard() {
                     </div>
                 </div>
 
-                {/* Event Timeline Settings */}
+                {/* Event Timeline Settings (Controlled inputs reflecting saved preset dates) */}
                 <div className="x8-card">
                     <div className="x8-card__head">
                         <PixelSprite name="bell" scale={2} />
@@ -299,13 +424,11 @@ export default function AdminDashboard() {
                     <form
                         onSubmit={async (e) => {
                             e.preventDefault();
-                            const formData = new FormData(e.target);
-                            const updates = Object.fromEntries(formData.entries());
                             const token = localStorage.getItem('token');
                             const res = await fetch(`${API_URL}/admin/update-settings`, {
                                 method: 'POST',
                                 headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                                body: JSON.stringify(updates)
+                                body: JSON.stringify(timeline)
                             });
                             if (res.ok) alert('Dates Updated!');
                         }}
@@ -313,19 +436,43 @@ export default function AdminDashboard() {
                     >
                         <label className="x8-field">
                             <span className="x8-field__label">Registration Deadline</span>
-                            <input type="datetime-local" name="registration_deadline" className="x8-input" />
+                            <input
+                                type="datetime-local"
+                                name="registration_deadline"
+                                value={timeline.registration_deadline}
+                                onChange={(e) => setTimeline((t) => ({ ...t, registration_deadline: e.target.value }))}
+                                className="x8-input"
+                            />
                         </label>
                         <label className="x8-field">
                             <span className="x8-field__label">Pairing Date</span>
-                            <input type="datetime-local" name="pairing_date" className="x8-input" />
+                            <input
+                                type="datetime-local"
+                                name="pairing_date"
+                                value={timeline.pairing_date}
+                                onChange={(e) => setTimeline((t) => ({ ...t, pairing_date: e.target.value }))}
+                                className="x8-input"
+                            />
                         </label>
                         <label className="x8-field">
                             <span className="x8-field__label">Gift Ready Deadline</span>
-                            <input type="datetime-local" name="gift_ready_deadline" className="x8-input" />
+                            <input
+                                type="datetime-local"
+                                name="gift_ready_deadline"
+                                value={timeline.gift_ready_deadline}
+                                onChange={(e) => setTimeline((t) => ({ ...t, gift_ready_deadline: e.target.value }))}
+                                className="x8-input"
+                            />
                         </label>
                         <label className="x8-field">
                             <span className="x8-field__label">Event Date</span>
-                            <input type="datetime-local" name="event_date" className="x8-input" />
+                            <input
+                                type="datetime-local"
+                                name="event_date"
+                                value={timeline.event_date}
+                                onChange={(e) => setTimeline((t) => ({ ...t, event_date: e.target.value }))}
+                                className="x8-input"
+                            />
                         </label>
                         <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex justify-end">
                             <button type="submit" className="x8-btn x8-btn--green">
@@ -393,35 +540,163 @@ export default function AdminDashboard() {
                     )}
                 </div>
 
-                {/* Pairing List Table */}
-                <div className="x8-card">
-                    <div className="x8-card__head x8-card__head--gold">
-                        <PixelSprite name="gift" scale={2} />
-                        <span>Pairing List</span>
+                {/* Drag-and-Drop Manual Pairing List + Unpaired Students */}
+                <div className="x8-card space-y-5">
+                    <div className="x8-card__head x8-card__head--gold flex flex-wrap items-center justify-between gap-3">
+                        <span className="flex items-center gap-2">
+                            <PixelSprite name="gift" scale={2} />
+                            <span>Pairing List (Drag &amp; Drop)</span>
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {pairingDirty && (
+                                <button
+                                    type="button"
+                                    onClick={saveManualPairings}
+                                    disabled={savingPairings}
+                                    className="x8-btn x8-btn--sm x8-btn--green"
+                                >
+                                    {savingPairings ? 'Saving...' : 'Save Manual Pairings'}
+                                </button>
+                            )}
+                        </div>
                     </div>
 
-                    {students.some(s => s.paired_to) ? (
+                    <p className="x8-text-sm x8-muted" style={{ marginBottom: 0 }}>
+                        Drag any Child (Receiver) or Unpaired student onto a Santa slot to swap or assign. (On touchscreens, tap a student chip then tap a Santa slot.)
+                    </p>
+
+                    {students.length > 0 ? (
                         <div className="x8-table-wrap">
                             <table className="x8-table">
                                 <thead>
                                     <tr>
                                         <th>Santa (Giver)</th>
-                                        <th>Child (Receiver)</th>
+                                        <th>Child (Receiver — Drop Target)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {students.filter(s => s.paired_to).map(s => (
-                                        <tr key={s._id}>
-                                            <td>{s.name} ({s.department})</td>
-                                            <td>{s.paired_to?.name || 'Unknown'} ({s.paired_to?.department})</td>
-                                        </tr>
-                                    ))}
+                                    {students.map((giver) => {
+                                        const receiverId = draftPairingMap[giver._id];
+                                        const receiver = receiverId ? studentById.get(receiverId) : null;
+                                        return (
+                                            <tr
+                                                key={giver._id}
+                                                onDragOver={(e) => e.preventDefault()}
+                                                onDrop={(e) => {
+                                                    e.preventDefault();
+                                                    if (dragItem) {
+                                                        applyReceiverDrop(giver._id, dragItem.studentId, dragItem.fromGiverId);
+                                                    }
+                                                }}
+                                                onClick={() => {
+                                                    if (selectedTouchStudent && selectedTouchStudent.studentId !== giver._id) {
+                                                        applyReceiverDrop(giver._id, selectedTouchStudent.studentId, selectedTouchStudent.fromGiverId);
+                                                    }
+                                                }}
+                                                style={{
+                                                    cursor: selectedTouchStudent ? 'pointer' : 'default',
+                                                }}
+                                            >
+                                                <td>
+                                                    <strong>{giver.name || giver.email}</strong>{' '}
+                                                    <span className="x8-muted">({giver.department || '-'})</span>
+                                                </td>
+                                                <td>
+                                                    {receiver ? (
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <span
+                                                                draggable
+                                                                onDragStart={() => setDragItem({ studentId: receiver._id, fromGiverId: giver._id })}
+                                                                onDragEnd={() => setDragItem(null)}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setSelectedTouchStudent(
+                                                                        selectedTouchStudent?.studentId === receiver._id
+                                                                            ? null
+                                                                            : { studentId: receiver._id, fromGiverId: giver._id }
+                                                                    );
+                                                                }}
+                                                                className={`x8-badge cursor-grab select-none ${
+                                                                    selectedTouchStudent?.studentId === receiver._id
+                                                                        ? 'x8-badge--gold'
+                                                                        : 'x8-badge--green'
+                                                                }`}
+                                                            >
+                                                                {receiver.name} ({receiver.department || '-'})
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    unpairGiver(giver._id);
+                                                                }}
+                                                                className="x8-btn x8-btn--sm x8-btn--night"
+                                                                title="Clear receiver"
+                                                            >
+                                                                ×
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="x8-badge x8-badge--red">
+                                                            Unassigned (Drop here)
+                                                        </span>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
                     ) : (
-                        <div className="text-center py-6 x8-muted">No pairings generated yet.</div>
+                        <div className="text-center py-6 x8-muted">No students registered yet.</div>
                     )}
+
+                    {/* Unpaired Students List */}
+                    <div className="x8-px p-4 space-y-3" style={{ '--bd': 'var(--x8-night-600)', background: 'var(--x8-night-900)' }}>
+                        <div className="flex items-center justify-between gap-2">
+                            <h3 className="x8-h4" style={{ color: 'var(--x8-gold)', marginBottom: 0 }}>
+                                Unpaired Students ({unpairedStudents.length})
+                            </h3>
+                        </div>
+                        {unpairedStudents.length > 0 ? (
+                            <div className="flex flex-wrap gap-2">
+                                {unpairedStudents.map((u) => {
+                                    const hasChild = Boolean(draftPairingMap[u._id]);
+                                    const hasSanta = Object.values(draftPairingMap).includes(u._id);
+                                    const statusLabel = !hasChild && !hasSanta
+                                        ? 'No Santa & No Child'
+                                        : !hasChild
+                                            ? 'No Child'
+                                            : 'No Santa';
+                                    return (
+                                        <span
+                                            key={u._id}
+                                            draggable
+                                            onDragStart={() => setDragItem({ studentId: u._id, fromGiverId: null })}
+                                            onDragEnd={() => setDragItem(null)}
+                                            onClick={() =>
+                                                setSelectedTouchStudent(
+                                                    selectedTouchStudent?.studentId === u._id
+                                                        ? null
+                                                        : { studentId: u._id, fromGiverId: null }
+                                                )
+                                            }
+                                            className={`x8-badge cursor-grab select-none ${
+                                                selectedTouchStudent?.studentId === u._id ? 'x8-badge--gold' : 'x8-badge--ice'
+                                            }`}
+                                        >
+                                            {u.name || u.email} ({u.department || '-'}) • {statusLabel}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="x8-text-sm" style={{ color: 'var(--x8-green-hi)', marginBottom: 0 }}>
+                                All students are paired with both a Santa and a Child!
+                            </p>
+                        )}
+                    </div>
                 </div>
             </main>
 

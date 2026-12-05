@@ -47,15 +47,35 @@ export default function RegisterPage() {
 
     const [submitting, setSubmitting] = useState(false);
 
+    // Restore saved form draft and prior verified state across refreshes & returning from /terms
     useEffect(() => {
         if (!firebaseUser?.uid) return;
+        let restoredForm = null;
         const savedDraft = sessionStorage.getItem(`santa_reg_draft_${firebaseUser.uid}`);
         if (savedDraft) {
             try {
-                const parsed = JSON.parse(savedDraft);
-                setFormData((prev) => ({ ...prev, ...parsed }));
+                restoredForm = JSON.parse(savedDraft);
+                setFormData((prev) => ({ ...prev, ...restoredForm }));
             } catch {
                 // ignore malformed draft
+            }
+        }
+
+        const savedVerified = sessionStorage.getItem(`santa_reg_verified_${firebaseUser.uid}`);
+        if (savedVerified && restoredForm) {
+            try {
+                const v = JSON.parse(savedVerified);
+                if (v?.snapshot && JSON.stringify(v.snapshot) === JSON.stringify(restoredForm)) {
+                    setVerificationState({
+                        status: 'VERIFIED',
+                        title: v.title || 'Verified!',
+                        message: v.message || 'Your identity has been verified.',
+                        suggestion: '',
+                        identifierType: v.identifierType || '',
+                    });
+                }
+            } catch {
+                // ignore malformed verified state
             }
         }
     }, [firebaseUser?.uid]);
@@ -102,6 +122,9 @@ export default function RegisterPage() {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
         if (verificationState.status === 'VERIFIED') {
+            if (firebaseUser?.uid) {
+                sessionStorage.removeItem(`santa_reg_verified_${firebaseUser.uid}`);
+            }
             setVerificationState({
                 status: 'idle',
                 title: '',
@@ -177,13 +200,25 @@ export default function RegisterPage() {
             const data = await res.json();
 
             if (res.ok && data.verified) {
-                setVerificationState({
+                const verifiedState = {
                     status: 'VERIFIED',
-                    title: 'Identity Verified!',
-                    message: data.message || 'Your details match the official college electoral roll.',
+                    title: 'Verified!',
+                    message: 'Your identity has been verified.',
                     suggestion: '',
                     identifierType: data.identifierType || '',
-                });
+                };
+                setVerificationState(verifiedState);
+                if (firebaseUser?.uid) {
+                    sessionStorage.setItem(
+                        `santa_reg_verified_${firebaseUser.uid}`,
+                        JSON.stringify({
+                            snapshot: formData,
+                            title: verifiedState.title,
+                            message: verifiedState.message,
+                            identifierType: verifiedState.identifierType,
+                        })
+                    );
+                }
             } else {
                 setVerificationState({
                     status: data.code || data.status || 'VERIFICATION_FAILED',
@@ -231,6 +266,7 @@ export default function RegisterPage() {
                 localStorage.setItem('user', JSON.stringify(data.user));
                 if (firebaseUser?.uid) {
                     sessionStorage.removeItem(`santa_reg_draft_${firebaseUser.uid}`);
+                    sessionStorage.removeItem(`santa_reg_verified_${firebaseUser.uid}`);
                 }
                 window.X8?.confetti?.rain?.(1800);
                 await syncBackendSession(firebaseUser);
@@ -267,6 +303,7 @@ export default function RegisterPage() {
     const handleSignOut = async () => {
         if (firebaseUser?.uid) {
             sessionStorage.removeItem(`santa_reg_draft_${firebaseUser.uid}`);
+            sessionStorage.removeItem(`santa_reg_verified_${firebaseUser.uid}`);
         }
         await signOutAll();
         navigate('/login', { replace: true });
@@ -341,8 +378,8 @@ export default function RegisterPage() {
                     {!hasActiveList && (
                         <div className="x8-alert x8-alert--warn mb-4">
                             <div>
-                                <span className="x8-alert__title">Electoral List Not Active Yet</span>
-                                The administrator has not uploaded the electoral list yet.
+                                <span className="x8-alert__title">Registration Not Open Yet</span>
+                                Registration has not been opened by the administrator yet.
                             </div>
                         </div>
                     )}
@@ -462,7 +499,7 @@ export default function RegisterPage() {
                                     <option value="" disabled>Select Gender</option>
                                     <option value="Male">Male</option>
                                     <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
+                                    <option value="Prefer not to say">Prefer not to say</option>
                                 </select>
                             </label>
 
@@ -522,7 +559,7 @@ export default function RegisterPage() {
                             <div className="x8-alert x8-alert--ok mb-4">
                                 <div>
                                     <span className="x8-alert__title">{verificationState.title}</span>
-                                    {verificationState.message}
+                                    Your identity has been verified.
                                 </div>
                             </div>
                         )}
@@ -535,7 +572,7 @@ export default function RegisterPage() {
                                     disabled={verificationState.status === 'verifying' || submitting || registrationClosed}
                                     className="x8-btn x8-btn--green x8-btn--block"
                                 >
-                                    {verificationState.status === 'verifying' ? 'Verifying...' : 'Verify Identity'}
+                                    {verificationState.status === 'verifying' ? 'Verifying your identity...' : 'Verify Identity'}
                                 </button>
                             ) : (
                                 <>

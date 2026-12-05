@@ -29,7 +29,7 @@ const loginRateLimiter = createRateLimiter({
 
 const DEFAULT_TERMS_TEXT = `Secret Santa CEK — Terms & Conditions
 
-1. Eligibility: Only bona fide students listed in the official college electoral roll may participate.
+1. Eligibility: Only bona fide students listed in official college records may participate.
 2. Accurate Details: You must provide accurate personal and contact details so your Secret Santa can reach or deliver your gift.
 3. One Account Per Student: Duplicate registrations or claiming another student's identity is strictly prohibited.
 4. Gift Commitment: Once paired, you agree to prepare and deliver a thoughtful gift within the announced event timeline.
@@ -225,7 +225,7 @@ router.post('/verify-identity', firebaseAuth, verifyRateLimiter, async (req, res
                 code: 'VERIFIED',
                 identifierType: result.identifierType,
                 verificationProof,
-                message: 'Identity verified against the official electoral roll.',
+                message: 'Your identity has been verified.',
             });
         }
 

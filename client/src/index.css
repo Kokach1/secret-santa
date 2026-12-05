@@ -16,3 +16,29 @@
 .x8-textarea {
   max-width: 100%;
 }
+
+/* Fix x8-link hover contrast (found-typography.css sets currentColor bg + ink text) */
+.x8-link:hover {
+  background: var(--x8-gold) !important;
+  color: var(--x8-ink) !important;
+}
+
+/* Santa Ho-Ho-Ho pop-in animation on Tic-Tac-Toe win */
+@keyframes santaSlideIn {
+  0% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(-8px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.santa-pop-in {
+  animation: santaSlideIn 0.4s steps(6, end) forwards;
+}

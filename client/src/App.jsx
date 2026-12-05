@@ -6,6 +6,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminLoginPage from './pages/AdminLoginPage';
 import TermsPage from './pages/TermsPage';
+import HistoryPage from './pages/HistoryPage';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 
@@ -61,6 +62,7 @@ function App() {
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/history" element={<HistoryPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
 
             {/* Authenticated Registration Route */}

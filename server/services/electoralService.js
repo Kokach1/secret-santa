@@ -320,7 +320,7 @@ async function verifyStudentIdentity({ uid, name, department, semester, rollNumb
             status: 'NO_ACTIVE_LIST',
             code: 'NO_ACTIVE_LIST',
             title: 'Registration not open yet',
-            message: 'The electoral roll has not been imported by the administrator yet. Please try again later.',
+            message: 'Registration is not open yet. Please try again later.',
         };
     }
 
@@ -427,16 +427,16 @@ async function verifyStudentIdentity({ uid, name, department, semester, rollNumb
 
         let suggestion = 'You may have entered your Register Number instead of your Admission Number, or vice versa. Please check and try again.';
         if (storedType === 'admission_number' && enteredType !== 'admission_number') {
-            suggestion = "You may have entered your Register Number (KGR/LKGR), while your electoral record uses an Admission Number (containing '/'). Please try entering your Admission Number.";
+            suggestion = "You may have entered your Register Number (KGR/LKGR), while our records use an Admission Number (containing '/'). Please try entering your Admission Number.";
         } else if (storedType === 'register_number' && enteredType === 'admission_number') {
-            suggestion = "You may have entered your Admission Number (containing '/'), while your electoral record uses a Register Number (KGR/LKGR prefix). Please try entering your Register Number.";
+            suggestion = "You may have entered your Admission Number (containing '/'), while our records use a Register Number (KGR/LKGR prefix). Please try entering your Register Number.";
         }
 
         return {
             status: 'IDENTIFIER_MISMATCH',
             code: 'IDENTIFIER_MISMATCH',
             title: "We couldn't verify your identifier",
-            message: 'Your name and other details appear to match our electoral list, but the identifier you entered does not match our records.',
+            message: 'Your name and other details appear to match our records, but the identifier you entered does not match.',
             suggestion,
         };
     }
@@ -512,7 +512,7 @@ async function completeRegistrationTransaction({ uid, email, formData }) {
             }
 
             if (!recordSnap.exists || recordSnap.data().importVersion !== activeVersion) {
-                const err = new Error('Active electoral record is no longer available. Please retry verification.');
+                const err = new Error('Student record is no longer available. Please retry verification.');
                 err.code = 'RECORD_UNAVAILABLE';
                 throw err;
             }

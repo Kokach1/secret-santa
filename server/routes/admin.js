@@ -204,7 +204,7 @@ router.get('/students', auth(['admin']), async (req, res) => {
             if (safeStudent.paired_to) {
                 const partner = studentMap.get(safeStudent.paired_to);
                 if (partner) {
-                    safeStudent.paired_to = { name: partner.name, department: partner.department };
+                    safeStudent.paired_to = { _id: partner._id, name: partner.name, department: partner.department };
                 }
             }
             return safeStudent;
@@ -389,6 +389,59 @@ router.post('/pair-students', auth(['admin']), async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Pairing failed: ' + error.message });
+    }
+});
+
+// POST /admin/update-pairings (Manual drag-and-drop pairing save)
+router.post('/update-pairings', auth(['admin']), async (req, res) => {
+    try {
+        const { pairings } = req.body || {};
+        if (!Array.isArray(pairings)) {
+            return res.status(400).json({ message: 'pairings array is required' });
+        }
+
+        const students = await User.find({ role: 'student' });
+        const validIds = new Set(students.map((s) => s._id));
+        const pairMap = new Map();
+
+        for (const pair of pairings) {
+            const { giverId, receiverId } = pair || {};
+            if (!giverId || !validIds.has(giverId)) {
+                return res.status(400).json({ message: 'Invalid giver student ID in pairings' });
+            }
+            if (receiverId !== null && receiverId !== undefined && receiverId !== '') {
+                if (!validIds.has(receiverId)) {
+                    return res.status(400).json({ message: 'Invalid receiver student ID in pairings' });
+                }
+                if (giverId === receiverId) {
+                    return res.status(400).json({ message: 'A student cannot be paired to themselves.' });
+                }
+                pairMap.set(giverId, receiverId);
+            }
+        }
+
+        const writeOps = students.map((s) => ({
+            updateOne: {
+                filter: { _id: s._id },
+                update: { paired_to: pairMap.get(s._id) || null },
+            },
+        }));
+
+        await User.bulkWrite(writeOps);
+
+        await Settings.findOneAndUpdate(
+            { key: 'global_config' },
+            { pairing_done: pairMap.size > 0 },
+            { upsert: true }
+        );
+        studentRoutes.invalidateSettingsCache?.();
+
+        res.json({
+            message: `Saved pairings for ${pairMap.size} student(s).`,
+        });
+    } catch (error) {
+        console.error('[ADMIN] Manual pairing update failed:', error);
+        res.status(500).json({ message: 'Failed to save manual pairings' });
     }
 });
 

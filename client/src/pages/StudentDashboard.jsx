@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import API_URL from '../config';
 import ChristmasHeader from '../components/ChristmasHeader';
 import TicTacToe from '../components/TicTacToe';
 import SiteFooter from '../components/SiteFooter';
 import PixelSprite from '../components/PixelSprite';
+
+const ADMIN_WHATSAPP_URL =
+    'https://wa.me/919567692925?text=Hi%20Admin,%20I%20need%20help%20with%20Secret%20Santa.';
 
 export default function StudentDashboard() {
     const [user, setUser] = useState(null);
@@ -281,7 +285,40 @@ export default function StudentDashboard() {
                         </div>
                     </div>
                 )}
+
+                {/* History of Santa Area */}
+                <div className="x8-card flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <PixelSprite name="santa" scale={2} />
+                        <div>
+                            <h3 className="x8-h4" style={{ color: 'var(--x8-gold)', marginBottom: '4px' }}>
+                                Curious about Santa Claus?
+                            </h3>
+                            <p className="x8-text-sm x8-muted" style={{ marginBottom: 0 }}>
+                                Read how Saint Nicholas became today&apos;s Secret Santa tradition.
+                            </p>
+                        </div>
+                    </div>
+                    <Link to="/history" className="x8-btn x8-btn--sm x8-btn--gold shrink-0">
+                        History of Santa
+                    </Link>
+                </div>
             </main>
+
+            {/* Floating WhatsApp Contact Admin Button */}
+            <a
+                href={ADMIN_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Contact Admin on WhatsApp"
+                aria-label="Contact Admin on WhatsApp"
+                className="fixed bottom-5 right-4 z-40 x8-btn x8-btn--sm x8-btn--green flex items-center gap-2 shadow-lg"
+            >
+                <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.78 14.02c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.26-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.25.6.84 2.06.91 2.21.08.15.13.33.03.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.06 1.14 1.02 2.1 1.33 2.39 1.48.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.72.81 2.02.96.29.15.49.22.56.34.07.12.07.7-.17 1.38Z" />
+                </svg>
+                <span className="hidden sm:inline">Admin Help</span>
+            </a>
 
             <SiteFooter />
         </div>
