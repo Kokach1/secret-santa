@@ -337,7 +337,7 @@ export default function RegisterPage() {
                         onClick={handleSignOut}
                         className="x8-btn x8-btn--sm x8-btn--night shrink-0"
                     >
-                        Switch Email
+                        Switch Account
                     </button>
                 </div>
 
@@ -346,7 +346,7 @@ export default function RegisterPage() {
                     <ol className="x8-stepper">
                         <li className="x8-step is-done">
                             <span className="x8-step__dot" />
-                            <span className="x8-step__label">Email</span>
+                            <span className="x8-step__label">Google</span>
                         </li>
                         <li className={`x8-step ${verificationState.status === 'VERIFIED' ? 'is-done' : 'is-current'}`}>
                             <span className="x8-step__dot" />

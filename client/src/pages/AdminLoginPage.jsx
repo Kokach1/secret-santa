@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signInWithPopup, signOut } from 'firebase/auth';
+import { auth, googleProvider, isFirebaseConfigured } from '../firebase';
 import API_URL from '../config';
 import SiteFooter from '../components/SiteFooter';
 import PixelSprite from '../components/PixelSprite';
@@ -7,20 +9,66 @@ import { encryptAdminCredentials } from '../utils/adminCrypto';
 
 export default function AdminLoginPage() {
     const navigate = useNavigate();
-    const [email, setEmail] = useState('');
+    const [verifiedEmail, setVerifiedEmail] = useState('');
     const [pin, setPin] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (e) => {
+    const handleGoogleStep = async () => {
+        setError('');
+        if (!isFirebaseConfigured || !auth || !googleProvider) {
+            setError('Firebase configuration is missing.');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const result = await signInWithPopup(auth, googleProvider);
+            const idToken = await result.user.getIdToken();
+
+            const res = await fetch(`${API_URL}/auth/admin-google-check`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${idToken}`,
+                },
+            });
+            const data = await res.json();
+
+            if (res.ok && data.authorized) {
+                setVerifiedEmail(data.email);
+            } else {
+                await signOut(auth).catch(() => {});
+                setError(data.message || 'Unauthorized Google account.');
+            }
+        } catch (err) {
+            if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+                setError('Google sign-in was cancelled.');
+            } else {
+                setError(err?.message || 'Google sign-in failed.');
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handlePinSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
         try {
-            const cleanEmail = email.trim().toLowerCase();
+            const currentUser = auth?.currentUser;
+            if (!currentUser) {
+                setVerifiedEmail('');
+                setError('Google session expired. Please sign in again.');
+                setLoading(false);
+                return;
+            }
+
+            const idToken = await currentUser.getIdToken();
             const encryptedPayload = await encryptAdminCredentials({
-                email: cleanEmail,
+                email: verifiedEmail,
                 password: pin,
             });
 
@@ -28,7 +76,7 @@ export default function AdminLoginPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'x-test-email': cleanEmail,
+                    'Authorization': `Bearer ${idToken}`,
                 },
                 body: JSON.stringify({ encryptedPayload }),
             });
@@ -39,13 +87,20 @@ export default function AdminLoginPage() {
                 localStorage.setItem('user', JSON.stringify(data.user));
                 navigate('/admin/dashboard');
             } else {
-                setError(data.message || 'Invalid email or PIN');
+                setError(data.message || 'Invalid PIN');
             }
         } catch (err) {
             setError('Connection failed: ' + err.message);
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleSwitchAccount = async () => {
+        await signOut(auth).catch(() => {});
+        setVerifiedEmail('');
+        setPin('');
+        setError('');
     };
 
     return (
@@ -58,51 +113,73 @@ export default function AdminLoginPage() {
                     </div>
 
                     <div className="mb-5 text-center">
-                        <span className="x8-badge x8-badge--green">RSA-OAEP Encrypted PIN</span>
+                        <span className="x8-badge x8-badge--green">Google OAuth + Encrypted PIN</span>
                     </div>
 
-                    <form onSubmit={handleSubmit}>
-                        <label className="x8-field" htmlFor="admin-email">
-                            <span className="x8-field__label">Admin Email</span>
-                            <input
-                                id="admin-email"
-                                type="email"
-                                required
-                                autoComplete="username"
-                                placeholder="admin@gmail.com"
-                                className="x8-input"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                            />
-                        </label>
-
-                        <label className="x8-field" htmlFor="admin-pin">
-                            <span className="x8-field__label">Admin PIN</span>
-                            <input
-                                id="admin-pin"
-                                type="password"
-                                required
-                                placeholder="••••••••"
-                                className="x8-input"
-                                value={pin}
-                                onChange={(e) => setPin(e.target.value)}
-                            />
-                        </label>
-
-                        {error && (
-                            <div className="x8-alert x8-alert--err mb-4">
-                                <div>{error}</div>
+                    {!verifiedEmail ? (
+                        <div className="space-y-4">
+                            {error && (
+                                <div className="x8-alert x8-alert--err">
+                                    <div>{error}</div>
+                                </div>
+                            )}
+                            <button
+                                type="button"
+                                onClick={handleGoogleStep}
+                                disabled={loading || !isFirebaseConfigured}
+                                className="x8-btn x8-btn--white x8-btn--block flex items-center justify-center gap-3"
+                            >
+                                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                                </svg>
+                                <span>{loading ? 'Verifying...' : 'Sign in with Google'}</span>
+                            </button>
+                        </div>
+                    ) : (
+                        <form onSubmit={handlePinSubmit} className="space-y-4">
+                            <div className="x8-px p-2.5 flex items-center justify-between gap-2" style={{ '--bd': 'var(--x8-green)', background: 'var(--x8-night-900)' }}>
+                                <span className="text-sm truncate" style={{ color: 'var(--x8-green-hi)' }}>{verifiedEmail}</span>
+                                <button
+                                    type="button"
+                                    onClick={handleSwitchAccount}
+                                    className="x8-btn x8-btn--sm x8-btn--night shrink-0"
+                                >
+                                    Switch
+                                </button>
                             </div>
-                        )}
 
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="x8-btn x8-btn--gold x8-btn--block"
-                        >
-                            {loading ? 'Unlocking...' : 'Unlock Admin'}
-                        </button>
-                    </form>
+                            <label className="x8-field" htmlFor="admin-pin">
+                                <span className="x8-field__label">Enter Admin PIN</span>
+                                <input
+                                    id="admin-pin"
+                                    type="password"
+                                    required
+                                    autoFocus
+                                    placeholder="••••••••"
+                                    className="x8-input"
+                                    value={pin}
+                                    onChange={(e) => setPin(e.target.value)}
+                                />
+                            </label>
+
+                            {error && (
+                                <div className="x8-alert x8-alert--err">
+                                    <div>{error}</div>
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="x8-btn x8-btn--gold x8-btn--block"
+                            >
+                                {loading ? 'Unlocking...' : 'Unlock Admin'}
+                            </button>
+                        </form>
+                    )}
 
                     <div className="mt-5 text-center">
                         <a href="/login" className="x8-link x8-text-sm">

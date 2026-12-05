@@ -1,98 +1,97 @@
 import { useEffect, useState, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { signOut } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '../firebase';
+import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { auth, googleProvider, isFirebaseConfigured } from '../firebase';
 import API_URL from '../config';
 import { AuthContext } from './useAuth';
-
-const TEST_EMAIL_KEY = 'santa_test_email';
 
 export function AuthProvider({ children }) {
     const [firebaseUser, setFirebaseUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [sessionData, setSessionData] = useState(null);
 
-    const syncEmailSession = useCallback(async (emailInput) => {
-        const email = String(emailInput || '').trim().toLowerCase();
-        if (!email) {
-            setFirebaseUser(null);
+    const syncBackendSession = useCallback(async (fbUser) => {
+        if (!fbUser) {
             setSessionData(null);
             return null;
         }
-
+        const idToken = await fbUser.getIdToken();
         const res = await fetch(`${API_URL}/auth/google-session`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'x-test-email': email,
+                'Authorization': `Bearer ${idToken}`,
             },
-            body: JSON.stringify({ email }),
         });
-
         const data = await res.json();
         if (!res.ok) {
-            throw new Error(data.message || 'Failed to start email session');
+            throw new Error(data.message || 'Failed to verify Google session');
         }
-
-        localStorage.setItem(TEST_EMAIL_KEY, email);
-
         if (data.registered && data.token && data.user) {
             localStorage.setItem('token', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
-            setFirebaseUser({ uid: data.user.uid || data.user.id, email: data.user.email });
-        } else if (data.authUser) {
-            setFirebaseUser({ uid: data.authUser.uid, email: data.authUser.email });
         }
-
         setSessionData(data);
         return data;
     }, []);
 
     useEffect(() => {
-        const savedEmail = localStorage.getItem(TEST_EMAIL_KEY);
-        if (!savedEmail) {
+        localStorage.removeItem('santa_test_email');
+        if (!isFirebaseConfigured || !auth) {
             setAuthLoading(false);
-            return;
+            return undefined;
         }
 
-        syncEmailSession(savedEmail)
-            .catch((err) => {
-                console.error('Session restore failed:', err.message);
-                localStorage.removeItem(TEST_EMAIL_KEY);
-                setFirebaseUser(null);
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            setFirebaseUser(user);
+            if (user) {
+                try {
+                    await syncBackendSession(user);
+                } catch (err) {
+                    console.error('Session sync failed:', err.message);
+                }
+            } else {
                 setSessionData(null);
-            })
-            .finally(() => {
-                setAuthLoading(false);
-            });
-    }, [syncEmailSession]);
+            }
+            setAuthLoading(false);
+        });
 
-    const signInWithEmail = async (email) => {
-        const backendSession = await syncEmailSession(email);
-        return { backendSession };
+        return () => unsubscribe();
+    }, [syncBackendSession]);
+
+    const signInWithGoogle = async () => {
+        if (!isFirebaseConfigured || !auth || !googleProvider) {
+            throw new Error('Firebase Web configuration is missing. Check client environment variables.');
+        }
+
+        const result = await signInWithPopup(auth, googleProvider);
+        setFirebaseUser(result.user);
+        try {
+            const backendSession = await syncBackendSession(result.user);
+            return { firebaseUser: result.user, backendSession };
+        } catch (err) {
+            await signOut(auth).catch(() => {});
+            setFirebaseUser(null);
+            setSessionData(null);
+            throw err;
+        }
     };
 
     const signOutAll = async () => {
-        localStorage.removeItem(TEST_EMAIL_KEY);
+        localStorage.removeItem('santa_test_email');
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         setSessionData(null);
-        setFirebaseUser(null);
         if (auth) {
             await signOut(auth).catch(() => {});
         }
+        setFirebaseUser(null);
     };
 
     const getAuthHeaders = async () => {
-        if (auth?.currentUser) {
-            const token = await auth.currentUser.getIdToken();
-            return { 'Authorization': `Bearer ${token}` };
-        }
-        const email = firebaseUser?.email || localStorage.getItem(TEST_EMAIL_KEY);
-        if (email) {
-            return { 'x-test-email': email };
-        }
-        return {};
+        if (!auth?.currentUser) return {};
+        const token = await auth.currentUser.getIdToken();
+        return { 'Authorization': `Bearer ${token}` };
     };
 
     return (
@@ -102,10 +101,10 @@ export function AuthProvider({ children }) {
                 authLoading,
                 sessionData,
                 isFirebaseConfigured,
-                signInWithEmail,
+                signInWithGoogle,
                 signOutAll,
                 getAuthHeaders,
-                syncBackendSession: () => syncEmailSession(firebaseUser?.email || localStorage.getItem(TEST_EMAIL_KEY)),
+                syncBackendSession,
             }}
         >
             {children}
