@@ -161,7 +161,7 @@ export default function TicTacToe() {
                 </div>
 
                 <div className="x8-window__body space-y-4">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-base" style={{ color: 'var(--x8-ink)' }}>
                             Waiting for pairing — play vs Elfs!
                         </span>
@@ -225,7 +225,7 @@ export default function TicTacToe() {
             {/* Pixel Santa side pop-up saying "Ho Ho Ho!" when user wins */}
             {santaPopup && (
                 <div
-                    className="fixed right-3 bottom-20 z-50 santa-pop-in flex items-end gap-2 max-w-[90vw]"
+                    className="fixed right-2 sm:right-3 bottom-20 z-50 santa-pop-in flex items-end gap-2 max-w-[calc(100vw-16px)]"
                     role="status"
                 >
                     <div

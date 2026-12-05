@@ -326,9 +326,9 @@ export default function RegisterPage() {
             <main className="flex-1 w-full max-w-2xl mx-auto py-6 px-3 sm:px-4 space-y-5">
                 {/* Top Authenticated Bar */}
                 <div className="x8-card flex flex-wrap items-center justify-between gap-3 py-3 px-4">
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                         <span className="x8-badge x8-badge--green x8-badge--dot shrink-0">Active</span>
-                        <span className="text-lg truncate" style={{ color: 'var(--x8-cream)' }}>
+                        <span className="text-base sm:text-lg truncate" style={{ color: 'var(--x8-cream)' }}>
                             {firebaseUser.email}
                         </span>
                     </div>
@@ -610,13 +610,13 @@ export default function RegisterPage() {
                     </form>
 
                     {/* Contact Admin */}
-                    <div className="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="mt-6 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                         <span className="x8-text-sm x8-muted">Need help verifying your details?</span>
                         <a
                             href={ADMIN_WHATSAPP_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="x8-btn x8-btn--sm x8-btn--green"
+                            className="x8-btn x8-btn--sm x8-btn--green w-full sm:w-auto"
                         >
                             Contact Admin
                         </a>

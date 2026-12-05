@@ -10,11 +10,176 @@
   }
 }
 
-/* Mobile-safe spacing for pixel borders & responsive inputs */
-.x8-input,
-.x8-select,
-.x8-textarea {
+/* Mobile-safe spacing & wrapping across Pixel Xmas components */
+.x8 .x8-card,
+.x8 .x8-window,
+.x8 .x8-alert,
+.x8 .x8-stat {
   max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.x8 .x8-alert > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.x8 .x8-h1,
+.x8 .x8-h2,
+.x8 .x8-h3,
+.x8 .x8-h4,
+.x8 .x8-field__label {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.x8 .x8-input,
+.x8 .x8-select,
+.x8 .x8-textarea {
+  width: calc(100% - var(--px) * 2);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.x8 .x8-table-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.x8 .x8-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.x8 .x8-badge {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.x8 .x8-card.x8-card--gift {
+  padding-top: 56px;
+}
+
+@media (max-width: 560px) {
+  .x8 .x8-btn:not(.x8-btn--icon):not(.p-0) {
+    padding: 12px 14px 14px;
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .x8 .x8-btn--sm:not(.x8-btn--icon):not(.p-0) {
+    padding: 8px 10px 10px;
+    font-size: 9px;
+  }
+
+  .x8 .x8-btn--lg:not(.x8-btn--icon):not(.p-0) {
+    padding: 14px 16px 16px;
+    font-size: 11px;
+  }
+
+  .x8 .x8-card:not(.p-2) {
+    padding: 16px;
+  }
+
+  .x8 .x8-card.x8-card--gift {
+    padding: 54px 14px 18px;
+  }
+
+  .x8 .x8-ribbon {
+    right: 4px;
+    font-size: 8px;
+    padding: 5px 10px;
+  }
+
+  .x8 .x8-card__head {
+    margin: -16px -16px 14px;
+    padding: 10px 14px;
+    font-size: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .x8 .x8-window__bar {
+    font-size: 8.5px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .x8 .x8-window__bar > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .x8 .x8-window__body {
+    padding: 14px;
+  }
+
+  .x8 .x8-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .x8 .x8-countdown__cell {
+    min-width: 0;
+    margin: 2px;
+    padding: 10px 4px 8px;
+  }
+
+  .x8 .x8-countdown__num {
+    font-size: 16px;
+  }
+
+  .x8 .x8-stat {
+    padding: 12px 8px;
+  }
+
+  .x8 .x8-input,
+  .x8 .x8-select,
+  .x8 .x8-textarea {
+    font-size: 20px;
+    padding: 9px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .x8 .x8-btn:not(.x8-btn--icon):not(.p-0) {
+    padding: 11px 12px 13px;
+    font-size: 9.5px;
+  }
+
+  .x8 .x8-h1 {
+    font-size: 16px;
+  }
+
+  .x8 .x8-h2 {
+    font-size: 13px;
+  }
+
+  .x8 .x8-h3 {
+    font-size: 11.5px;
+  }
+
+  .x8 .x8-navbar__inner {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .x8 .x8-footer {
+    font-size: 8px;
+    flex-wrap: wrap;
+    padding: 12px;
+  }
 }
 
 /* Fix x8-link hover contrast (found-typography.css sets currentColor bg + ink text) */
@@ -35,7 +200,6 @@
 .x8 .x8-card--red   { --card-bg: var(--x8-red); }
 .x8 .x8-card--green { --card-bg: var(--x8-green-lo); }
 .x8 .x8-card--gold  { --card-bg: var(--x8-gold); --card-fg: var(--x8-ink); }
-.x8 .x8-card.x8-card--gift { padding-top: 56px; }
 
 /* Santa Ho-Ho-Ho pop-in animation on Tic-Tac-Toe win */
 @keyframes santaSlideIn {

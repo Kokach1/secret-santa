@@ -475,7 +475,7 @@ export default function AdminDashboard() {
                             />
                         </label>
                         <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex justify-end">
-                            <button type="submit" className="x8-btn x8-btn--green">
+                            <button type="submit" className="x8-btn x8-btn--green w-full sm:w-auto">
                                 Save Timeline
                             </button>
                         </div>
@@ -704,11 +704,11 @@ export default function AdminDashboard() {
 
             {/* Change Admin PIN Window Modal */}
             {passwordOpen && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-                    <div className="x8-window max-w-md w-full">
+                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-4">
+                    <div className="x8-window max-w-md w-full max-h-[90vh] overflow-y-auto">
                         <div className="x8-window__bar">
                             <span>Change_PIN.exe</span>
-                            <button type="button" onClick={() => setPasswordOpen(false)} className="x8-btn x8-btn--sm x8-btn--night">X</button>
+                            <button type="button" onClick={() => setPasswordOpen(false)} className="x8-btn x8-btn--sm x8-btn--night shrink-0">X</button>
                         </div>
                         <div className="x8-window__body">
                             <form onSubmit={handlePasswordUpdate} className="space-y-4">
@@ -726,7 +726,7 @@ export default function AdminDashboard() {
                                         placeholder="Enter new PIN"
                                     />
                                 </label>
-                                <div className="flex justify-end gap-2">
+                                <div className="flex flex-wrap justify-end gap-2">
                                     <button type="button" onClick={() => setPasswordOpen(false)} className="x8-btn x8-btn--sm x8-btn--night">
                                         Cancel
                                     </button>
@@ -742,11 +742,11 @@ export default function AdminDashboard() {
 
             {/* Terms & Conditions Window Modal */}
             {termsOpen && (
-                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-                    <div className="x8-window max-w-lg w-full">
+                <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-4">
+                    <div className="x8-window max-w-lg w-full max-h-[90vh] overflow-y-auto">
                         <div className="x8-window__bar">
                             <span>Terms_Editor.txt</span>
-                            <button type="button" onClick={() => setTermsOpen(false)} className="x8-btn x8-btn--sm x8-btn--night">X</button>
+                            <button type="button" onClick={() => setTermsOpen(false)} className="x8-btn x8-btn--sm x8-btn--night shrink-0">X</button>
                         </div>
                         <div className="x8-window__body">
                             <form onSubmit={saveTerms} className="space-y-4">
@@ -758,7 +758,7 @@ export default function AdminDashboard() {
                                     className="x8-textarea"
                                     placeholder="Enter Terms and Conditions..."
                                 />
-                                <div className="flex justify-end gap-2">
+                                <div className="flex flex-wrap justify-end gap-2">
                                     <button type="button" onClick={() => setTermsOpen(false)} className="x8-btn x8-btn--sm x8-btn--night">
                                         Cancel
                                     </button>

@@ -29,8 +29,8 @@ export default function TermsPage() {
                         <span className="x8-window__dots" aria-hidden="true"><i /><i /><i /></span>
                     </div>
                     <div className="x8-window__body space-y-4">
-                        <div className="flex items-center justify-between gap-3">
-                            <h1 className="x8-h2" style={{ color: 'var(--x8-red-lo)' }}>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h1 className="x8-h2" style={{ color: 'var(--x8-red-lo)', marginBottom: 0 }}>
                                 Terms &amp; Conditions
                             </h1>
                             <button
@@ -48,7 +48,7 @@ export default function TermsPage() {
                                 <span>Loading...</span>
                             </div>
                         ) : (
-                            <div className="whitespace-pre-wrap leading-relaxed p-4 x8-px" style={{ '--bd': 'var(--x8-ink)', background: 'var(--x8-paper)' }}>
+                            <div className="whitespace-pre-wrap break-words leading-relaxed p-3 sm:p-4 x8-px" style={{ '--bd': 'var(--x8-ink)', background: 'var(--x8-paper)', overflowWrap: 'anywhere' }}>
                                 {content}
                             </div>
                         )}

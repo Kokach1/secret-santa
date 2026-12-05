@@ -178,7 +178,7 @@ export default function StudentDashboard() {
                                 <div className="x8-h1" style={{ color: 'var(--x8-red)' }}>
                                     {user.paired_to.name}
                                 </div>
-                                <div className="x8-px inline-block text-left p-4 space-y-1" style={{ '--bd': 'var(--x8-ink)', background: 'var(--x8-night-800)', color: 'var(--x8-cream)' }}>
+                                <div className="x8-px inline-block max-w-full text-left p-3 sm:p-4 space-y-1 break-words" style={{ '--bd': 'var(--x8-ink)', background: 'var(--x8-night-800)', color: 'var(--x8-cream)' }}>
                                     <div>Dept/Sem: <strong style={{ color: 'var(--x8-gold)' }}>{user.paired_to.department} - {user.paired_to.semester}</strong></div>
                                     <div>Mobile: <strong style={{ color: 'var(--x8-gold)' }}>{user.paired_to.mobile || 'N/A'}</strong></div>
                                 </div>
@@ -190,7 +190,7 @@ export default function StudentDashboard() {
                 {/* Post-Event Secret Santa Identity Reveal */}
                 {user?.reveal_santas && user?.my_santa && (
                     <div className="x8-card text-center space-y-4">
-                        <div className="x8-card__head x8-card__head--gold justify-between">
+                        <div className="x8-card__head x8-card__head--gold flex-wrap justify-between gap-2">
                             <span className="flex items-center gap-2">
                                 <PixelSprite name="santa" scale={2} />
                                 <span>Your Secret Santa Was...</span>
@@ -204,7 +204,7 @@ export default function StudentDashboard() {
                             {user.my_santa.name}
                         </div>
 
-                        <div className="x8-px inline-block text-left p-4 space-y-1" style={{ '--bd': 'var(--x8-gold)', background: 'var(--x8-night-900)', color: 'var(--x8-cream)' }}>
+                        <div className="x8-px inline-block max-w-full text-left p-3 sm:p-4 space-y-1 break-words" style={{ '--bd': 'var(--x8-gold)', background: 'var(--x8-night-900)', color: 'var(--x8-cream)' }}>
                             <div>Dept/Sem: <strong style={{ color: 'var(--x8-gold)' }}>{user.my_santa.department} - {user.my_santa.semester}</strong></div>
                             <div>Mobile: <strong style={{ color: 'var(--x8-gold)' }}>{user.my_santa.mobile || 'N/A'}</strong></div>
                         </div>
@@ -253,16 +253,16 @@ export default function StudentDashboard() {
 
                             {user.santa_progress ? (
                                 <div className="space-y-4">
-                                    <div className="flex items-center justify-between gap-2">
+                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span>Santa bought your gift</span>
-                                        <span className={`x8-badge ${user.santa_progress.gift_ready ? 'x8-badge--green' : 'x8-badge--ghost'}`}>
+                                        <span className={`x8-badge shrink-0 ${user.santa_progress.gift_ready ? 'x8-badge--green' : 'x8-badge--ghost'}`}>
                                             {user.santa_progress.gift_ready ? 'Ready' : 'Waiting'}
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span>Santa delivered your gift</span>
-                                        <span className={`x8-badge ${user.santa_progress.gift_delivered ? 'x8-badge--green' : 'x8-badge--ghost'}`}>
+                                        <span className={`x8-badge shrink-0 ${user.santa_progress.gift_delivered ? 'x8-badge--green' : 'x8-badge--ghost'}`}>
                                             {user.santa_progress.gift_delivered ? 'Delivered' : 'Waiting'}
                                         </span>
                                     </div>
@@ -288,9 +288,9 @@ export default function StudentDashboard() {
 
                 {/* History of Santa Area */}
                 <div className="x8-card flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <PixelSprite name="santa" scale={2} />
-                        <div>
+                    <div className="flex items-center gap-3 min-w-0">
+                        <PixelSprite name="santa" scale={2} className="shrink-0" />
+                        <div className="min-w-0">
                             <h3 className="x8-h4" style={{ color: 'var(--x8-gold)', marginBottom: '4px' }}>
                                 Curious about Santa Claus?
                             </h3>
@@ -299,7 +299,7 @@ export default function StudentDashboard() {
                             </p>
                         </div>
                     </div>
-                    <Link to="/history" className="x8-btn x8-btn--sm x8-btn--gold shrink-0">
+                    <Link to="/history" className="x8-btn x8-btn--sm x8-btn--gold w-full sm:w-auto shrink-0">
                         History of Santa
                     </Link>
                 </div>
@@ -321,7 +321,9 @@ export default function StudentDashboard() {
                 </a>
             </div>
 
-            <SiteFooter />
+            <div className="pb-16 sm:pb-14">
+                <SiteFooter />
+            </div>
         </div>
     );
 }

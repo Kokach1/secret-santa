@@ -71,7 +71,7 @@ export default function HistoryPage() {
                                 href="https://en.wikipedia.org/wiki/Santa_Claus"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="x8-btn x8-btn--sm x8-btn--gold"
+                                className="x8-btn x8-btn--sm x8-btn--gold w-full sm:w-auto"
                             >
                                 Read Full Article
                             </a>
