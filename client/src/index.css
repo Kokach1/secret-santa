@@ -10,12 +10,12 @@
   }
 }
 
-/* Mobile-safe spacing & wrapping across Pixel Xmas components */
+/* Mobile-safe spacing & wrapping across Pixel Xmas components
+   (Note: keep max-width unset on .x8-card/.x8-window so Tailwind max-w-* utilities like max-w-md always apply) */
 .x8 .x8-card,
 .x8 .x8-window,
 .x8 .x8-alert,
 .x8 .x8-stat {
-  max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
 }
